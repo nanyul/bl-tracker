@@ -112,7 +112,8 @@ class ManhwaController extends BaseController
                     $manhwa = $this->manhwaModel->findById($newId);
                 }
             } catch (Exception $e) {
-                $this->error('Error al obtener de AniList: ' . $e->getMessage(), 500);
+                error_log((string)$e);
+                $this->error('No se pudo cargar la ficha de AniList.', 500);
             }
         }
 

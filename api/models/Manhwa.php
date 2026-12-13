@@ -27,7 +27,11 @@ class Manhwa
         $sql = "INSERT INTO manhwas (" . implode(', ', $fields) . ", created_at, updated_at) 
                 VALUES (" . implode(', ', $placeholders) . ", NOW(), NOW())";
 
-        $values = array_map(fn($f) => $data[$f] ?? null, $fields);
+        $values = array_map(static function (string $field) use ($data) {
+            $value = $data[$field] ?? null;
+            // PDO otherwise serializes false as an empty string.
+            return is_bool($value) ? (int)$value : $value;
+        }, $fields);
         
         $stmt = $this->db->prepare($sql);
         $stmt->execute($values);
