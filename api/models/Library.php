@@ -121,16 +121,18 @@ class Library
                 WHERE $whereClause
                 ORDER BY $orderBy
                 LIMIT ? OFFSET ?";
-        $params[] = $perPage;
-        $params[] = $offset;
-
         $stmt = $this->db->prepare($sql);
-        $stmt->execute($params);
+        foreach ($params as $index => $value) {
+            $stmt->bindValue($index + 1, $value, is_int($value) ? PDO::PARAM_INT : PDO::PARAM_STR);
+        }
+        $stmt->bindValue(count($params) + 1, $perPage, PDO::PARAM_INT);
+        $stmt->bindValue(count($params) + 2, $offset, PDO::PARAM_INT);
+        $stmt->execute();
         $items = $stmt->fetchAll();
 
         $countSql = "SELECT COUNT(*) FROM library l JOIN manhwas m ON l.manhwa_id = m.id WHERE $whereClause";
         $countStmt = $this->db->prepare($countSql);
-        $countStmt->execute(array_slice($params, 0, -2));
+        $countStmt->execute($params);
         $total = (int)$countStmt->fetchColumn();
 
         return ['data' => $items, 'total' => $total, 'hasMore' => $page * $perPage < $total];
@@ -218,7 +220,9 @@ class Library
              WHERE l.user_id = ? AND l.status = 'LEYENDO'
              ORDER BY l.updated_at DESC LIMIT ?"
         );
-        $stmt->execute([$userId, $limit]);
+        $stmt->bindValue(1, $userId, PDO::PARAM_INT);
+        $stmt->bindValue(2, $limit, PDO::PARAM_INT);
+        $stmt->execute();
         return $stmt->fetchAll();
     }
 
@@ -230,7 +234,9 @@ class Library
              WHERE l.user_id = ? AND l.favorite = 1
              ORDER BY l.updated_at DESC LIMIT ?"
         );
-        $stmt->execute([$userId, $limit]);
+        $stmt->bindValue(1, $userId, PDO::PARAM_INT);
+        $stmt->bindValue(2, $limit, PDO::PARAM_INT);
+        $stmt->execute();
         return $stmt->fetchAll();
     }
 }

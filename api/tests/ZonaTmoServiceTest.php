@@ -23,6 +23,8 @@ final class ZonaTmoServiceTest extends TestCase
         $work = ZonaTmoService::workReference('https://www.zonatmo.org/library/manhwa/178/jinx-p1?from=search');
         self::assertSame('/library/manhwa/178/jinx-p1', $work['zonatmo_path']);
         self::assertSame('178', $work['zonatmo_id']);
+        self::assertSame('/library/manhwa/31720/codename-anastasia-4Of8Qm',
+            ZonaTmoService::workReference('https://zonatmo.org/library/manhwa/31720/codename-anastasia-4Of8Qm')['zonatmo_path']);
         self::assertNull(ZonaTmoService::workReference('https://other.example/library/manhwa/178/jinx-p1'));
         self::assertNull(ZonaTmoService::workReference('https://zonatmo.org@other.example/library/manhwa/178/jinx-p1'));
         self::assertNull(ZonaTmoService::workReference('https://zonatmo.org/view_uploads/100'));

@@ -187,11 +187,13 @@ class Manhwa
         $whereClause = $where ? 'WHERE ' . implode(' AND ', $where) : '';
         
         $sql = "SELECT * FROM manhwas $whereClause ORDER BY popularity DESC LIMIT ? OFFSET ?";
-        $params[] = $perPage;
-        $params[] = $offset;
-
         $stmt = $this->db->prepare($sql);
-        $stmt->execute($params);
+        foreach ($params as $index => $value) {
+            $stmt->bindValue($index + 1, $value, is_int($value) ? PDO::PARAM_INT : PDO::PARAM_STR);
+        }
+        $stmt->bindValue(count($params) + 1, $perPage, PDO::PARAM_INT);
+        $stmt->bindValue(count($params) + 2, $offset, PDO::PARAM_INT);
+        $stmt->execute();
         $items = array_map([$this, 'formatRow'], $stmt->fetchAll());
 
         $countSql = "SELECT COUNT(*) FROM manhwas $whereClause";

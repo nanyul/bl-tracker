@@ -21,4 +21,4 @@ RUN chown -R www-data:www-data /var/www/html
 
 EXPOSE 80
 # Render inyecta $PORT (default 10000): Apache debe escuchar ahí
-CMD ["sh", "-c", "sed -i \"s/80/${PORT:-80}/g\" /etc/apache2/ports.conf /etc/apache2/sites-enabled/000-default.conf && apache2-foreground"]
+CMD ["sh", "-c", "php /var/www/html/scripts/upgrade-work-sources.php && sed -i \"s/80/${PORT:-80}/g\" /etc/apache2/ports.conf /etc/apache2/sites-enabled/000-default.conf && exec apache2-foreground"]

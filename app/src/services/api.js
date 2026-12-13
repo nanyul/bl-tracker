@@ -33,6 +33,9 @@ api.interceptors.response.use(
 // Helper to unwrap API response {success, data, message}
 function unwrap(response) {
   const { data } = response
+  if (!data || typeof data !== 'object') {
+    throw new Error('La API devolvió una respuesta inesperada. Intenta de nuevo.')
+  }
   if (data.success !== undefined) {
     if (!data.success) {
       const error = new Error(data.message || 'Error en la petición')

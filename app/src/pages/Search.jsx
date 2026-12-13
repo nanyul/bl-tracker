@@ -76,7 +76,7 @@ export function Search() {
       let res
       if (activeSource === 'lector-mangas') {
         res = isUrl(searchQuery)
-          ? { data: [await lectorMangasService.importWork(searchQuery)] }
+          ? { data: [await lectorMangasService.getWork(searchQuery)] }
           : await lectorMangasService.search(searchQuery, requestPage)
       } else if (activeSource === 'zonatmo') {
         res = await zonaTmoService.search(searchQuery, requestPage)

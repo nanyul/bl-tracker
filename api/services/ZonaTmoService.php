@@ -16,7 +16,7 @@ class ZonaTmoService
         }
         return [
             'zonatmo_id' => $match[2],
-            'zonatmo_path' => rtrim(strtolower($match[0]), '/'),
+            'zonatmo_path' => '/library/' . strtolower($match[1]) . '/' . $match[2] . '/' . $match[3],
             'format' => strtoupper($match[1]),
         ];
     }

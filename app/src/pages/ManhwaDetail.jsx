@@ -89,9 +89,7 @@ export function ManhwaDetail() {
       } else if (anilist_id) {
         manhwaRes = await manhwaService.getByAniListId(anilist_id)
       } else if (lectorSlug) {
-        const work = await lectorMangasService.importWork(`https://lector-mangas.lat/comics/${lectorSlug}`)
-        navigate(`/manhwa/${work.id}`, { replace: true, state: { work } })
-        return
+        manhwaRes = await lectorMangasService.getWork(`https://lector-mangas.lat/comics/${lectorSlug}`)
       } else if (zonaTmoPath) {
         try {
           manhwaRes = await zonaTmoService.getWork(zonaTmoPath)

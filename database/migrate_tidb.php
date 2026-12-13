@@ -13,6 +13,8 @@
  *   php database/migrate_tidb.php
  */
 
+require_once __DIR__ . '/../api/config/source_schema.php';
+
 function tidb_env(string $name, $default = null) {
     $v = getenv($name);
     if ($v !== false && $v !== '') return $v;
@@ -177,18 +179,7 @@ try {
             }
         }
     }
-    foreach ([
-        'zonatmo_id' => 'VARCHAR(18) UNIQUE',
-        'zonatmo_path' => 'VARCHAR(255)',
-        'lector_mangas_slug' => 'VARCHAR(180) UNIQUE',
-        'catharsis_ref' => 'VARCHAR(255) UNIQUE',
-    ] as $column => $definition) {
-        $exists = $db->query("SELECT 1 FROM information_schema.columns
-            WHERE table_schema = DATABASE() AND table_name = 'manhwas' AND column_name = '$column'")->fetchColumn();
-        if (!$exists) {
-            $db->exec("ALTER TABLE manhwas ADD COLUMN $column $definition");
-        }
-    }
+    ensureWorkSourceSchema($db);
     $db->exec("UPDATE manhwas SET source_provider = 'mangadex', source_slug = mangadex_id WHERE mangadex_id IS NOT NULL AND (source_provider IS NULL OR source_provider = '')");
     $db->exec("UPDATE manhwas SET source_provider = 'anilist' WHERE mangadex_id IS NULL AND (source_provider IS NULL OR source_provider = '' OR source_provider = 'mangadex')");
     $db->exec("UPDATE chapters SET provider = 'mangadex', external_ref = mangadex_chapter_id WHERE provider IS NULL OR provider = ''");

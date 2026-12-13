@@ -72,7 +72,9 @@ export function WorkLinkAdd({ source }) {
       if (manualTitle !== null) {
         setWork({ zonatmo_path: url.trim(), title: manualTitle.trim() })
       } else {
-        setWork(await provider.preview(url.trim()))
+        const preview = await provider.preview(url.trim())
+        if (!preview?.title?.trim()) throw new Error('La fuente no devolvió los datos de la obra.')
+        setWork(preview)
       }
     } catch (error) {
       if (source === 'zonatmo' && error.response?.status === 502) {
