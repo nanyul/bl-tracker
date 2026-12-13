@@ -1,0 +1,125 @@
+:root {
+  color-scheme: light;
+  --bl-primary: 118 85 181;
+  --bl-primary-ink: 101 68 159;
+  --bl-secondary: 180 154 217;
+  --bl-accent: 231 166 194;
+  --bl-canvas: 245 242 250;
+  --bl-surface: 255 255 255;
+  --bl-raised: 255 255 255;
+  --bl-ink: 41 35 55;
+  --bl-muted: 113 103 126;
+  --bl-line: 232 226 239;
+  --bl-field: 140 123 159;
+  --bl-wash: 232 223 244;
+  --bl-action: 118 85 181;
+  --bl-action-hover: 101 68 159;
+  --bl-on-action: 255 255 255;
+  --bl-scrim: 20 17 29;
+
+  --reading-mark: #3B82F6;
+  --reading-bg: #DBEAFE;
+  --reading-ink: #1D4ED8;
+  --pending-mark: #D97706;
+  --pending-bg: #FEF3C7;
+  --pending-ink: #92400E;
+  --completed-mark: #16A34A;
+  --completed-bg: #DCFCE7;
+  --completed-ink: #166534;
+  --paused-mark: #64748B;
+  --paused-bg: #E2E8F0;
+  --paused-ink: #475569;
+  --abandoned-mark: #DC2626;
+  --abandoned-bg: #FEE2E2;
+  --abandoned-ink: #991B1B;
+  --rereading-mark: #9333EA;
+  --rereading-bg: #F3E8FF;
+  --rereading-ink: #7E22CE;
+  --favorite-mark: #DB2777;
+  --favorite-bg: #FCE7F3;
+  --favorite-ink: #9D174D;
+}
+
+:root.dark {
+  color-scheme: dark;
+  --bl-primary: 180 154 217;
+  --bl-primary-ink: 180 154 217;
+  --bl-secondary: 118 85 181;
+  --bl-accent: 231 166 194;
+  --bl-canvas: 20 17 29;
+  --bl-surface: 32 27 44;
+  --bl-raised: 41 35 55;
+  --bl-ink: 245 242 250;
+  --bl-muted: 189 180 204;
+  --bl-line: 66 57 79;
+  --bl-field: 131 115 147;
+  --bl-wash: 53 40 73;
+  --bl-action: 118 85 181;
+  --bl-action-hover: 101 68 159;
+  --bl-on-action: 255 255 255;
+  --bl-scrim: 16 12 25;
+
+  --reading-mark: #93C5FD;
+  --reading-bg: #172D4D;
+  --reading-ink: #93C5FD;
+  --pending-mark: #FCD34D;
+  --pending-bg: #422D15;
+  --pending-ink: #FCD34D;
+  --completed-mark: #86EFAC;
+  --completed-bg: #153825;
+  --completed-ink: #86EFAC;
+  --paused-mark: #CBD5E1;
+  --paused-bg: #293445;
+  --paused-ink: #CBD5E1;
+  --abandoned-mark: #FCA5A5;
+  --abandoned-bg: #451F29;
+  --abandoned-ink: #FCA5A5;
+  --rereading-mark: #D8B4FE;
+  --rereading-bg: #35204D;
+  --rereading-ink: #D8B4FE;
+  --favorite-mark: #F9A8D4;
+  --favorite-bg: #442B3C;
+  --favorite-ink: #F9A8D4;
+}
+
+[data-reading-state="LEYENDO"] {
+  --state-bg: var(--reading-bg);
+  --state-ink: var(--reading-ink);
+  --state-mark: var(--reading-mark);
+}
+
+[data-reading-state="PENDIENTE"] {
+  --state-bg: var(--pending-bg);
+  --state-ink: var(--pending-ink);
+  --state-mark: var(--pending-mark);
+}
+
+[data-reading-state="COMPLETADO"] {
+  --state-bg: var(--completed-bg);
+  --state-ink: var(--completed-ink);
+  --state-mark: var(--completed-mark);
+}
+
+[data-reading-state="PAUSADO"] {
+  --state-bg: var(--paused-bg);
+  --state-ink: var(--paused-ink);
+  --state-mark: var(--paused-mark);
+}
+
+[data-reading-state="ABANDONADO"] {
+  --state-bg: var(--abandoned-bg);
+  --state-ink: var(--abandoned-ink);
+  --state-mark: var(--abandoned-mark);
+}
+
+[data-reading-state="RELECTURA"] {
+  --state-bg: var(--rereading-bg);
+  --state-ink: var(--rereading-ink);
+  --state-mark: var(--rereading-mark);
+}
+
+[data-reading-state="FAVORITO"] {
+  --state-bg: var(--favorite-bg);
+  --state-ink: var(--favorite-ink);
+  --state-mark: var(--favorite-mark);
+}

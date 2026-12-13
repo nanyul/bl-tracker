@@ -46,10 +46,10 @@ export function Dashboard() {
   }
 
   const statCards = [
-    { label: 'Leyendo', value: stats?.reading || 0, icon: BookOpen, card: 'bg-[#EEF2F7] text-[#6B8CA8] border-[#C9B297]/20 dark:bg-[#2A3540] dark:text-[#8FB0CC] dark:border-gray-600' },
-    { label: 'Leídos', value: stats?.completed || 0, icon: CheckCircle, card: 'bg-[#FDF2F4] text-[#C07A8A] border-[#E9ACBB]/20 dark:bg-[#3A2A32] dark:text-[#D89BAA]' },
-    { label: 'Pendientes', value: stats?.pending || 0, icon: Clock, card: 'bg-[#EEF5EE] text-[#6BAE75] border-[#8FBC93]/20 dark:bg-[#2A3A2E] dark:text-[#8FBC93]' },
-    { label: 'Favoritos', value: stats?.favorites || 0, icon: Heart, card: 'bg-white text-[#9AA0A6] border-gray-100 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-700' },
+    { label: 'Leyendo', value: stats?.reading || 0, icon: BookOpen, status: 'LEYENDO'},
+    { label: 'Leídos', value: stats?.completed || 0, icon: CheckCircle, status: 'COMPLETADO'},
+    { label: 'Pendientes', value: stats?.pending || 0, icon: Clock, status: 'PENDIENTE'},
+    { label: 'Favoritos', value: stats?.favorites || 0, icon: Heart, status: 'FAVORITO'},
   ]
 
   if (loading) {
@@ -71,10 +71,10 @@ export function Dashboard() {
         animate={{ opacity: 1, y: 0 }}
         className="mb-8"
       >
-        <h1 className="font-display text-4xl md:text-5xl font-bold text-gray-900 dark:text-gray-100">
+        <h1 className="font-display text-4xl md:text-5xl font-bold text-bl-ink">
           ¡Hola, {user?.name?.split(' ')[0] || 'lector'}! 👋
         </h1>
-        <p className="text-base md:text-lg text-gray-500 dark:text-gray-400 mt-2">Aquí tienes un resumen de tu biblioteca.</p>
+        <p className="text-base md:text-lg text-bl-muted mt-2">Aquí tienes un resumen de tu biblioteca.</p>
       </motion.div>
 
       <motion.div
@@ -90,10 +90,10 @@ export function Dashboard() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 + index * 0.05 }}
           >
-            <Card className={`p-5 border shadow-sm hover:shadow-sm transition-shadow ${stat.card}`}>
-              <stat.icon className="w-6 h-6 mb-5 opacity-80" />
-              <p className="text-sm font-medium opacity-80">{stat.label}</p>
-              <p className="font-display text-3xl font-bold text-gray-900 dark:text-gray-100 mt-1">{stat.value}</p>
+            <Card data-reading-state={stat.status} className="state-tone p-5 border shadow-sm hover:shadow-sm transition-shadow">
+              <stat.icon className="w-6 h-6 mb-5" />
+              <p className="text-sm font-medium">{stat.label}</p>
+              <p className="font-display text-3xl font-bold text-bl-ink mt-1">{stat.value}</p>
             </Card>
           </motion.div>
         ))}
@@ -105,14 +105,14 @@ export function Dashboard() {
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 0.2 }}
-          className="bg-white dark:bg-gray-800 p-5 rounded-[20px] shadow-sm border border-gray-100 dark:border-gray-700"
+          className="bg-bl-surface p-5 rounded-[20px] shadow-sm border border-bl-line"
         >
-          <div className="flex items-center justify-between mb-4 border-b border-gray-100 dark:border-gray-700 pb-3">
-            <h2 className="font-display text-sm font-bold text-gray-900 dark:text-gray-100">
+          <div className="flex items-center justify-between mb-4 border-b border-bl-line pb-3">
+            <h2 className="font-display text-sm font-bold text-bl-ink">
               Actualizaciones
             </h2>
             {newChapters.length > 0 && (
-              <Button variant="ghost" size="sm" asChild className="text-[#6B8CA8] text-xs">
+              <Button variant="ghost" size="sm" asChild className="text-bl-primary-ink text-xs">
                 <Link to="/notifications">Ver todas +</Link>
               </Button>
             )}
@@ -130,25 +130,25 @@ export function Dashboard() {
                       : `Caps. ${chapList.slice(0,3).map(c=> Number(c.chapter_number).toFixed(0)).join(', ')}${chapList.length>3 ? ' +' + (chapList.length-3) : ''}`)
                   : (item.chapter_number ? `Cap. ${Number(item.chapter_number).toFixed(0)}` : '')
                 return (
-                <Link key={`${item.manhwa_id}_${item.chapter_id || index}`} to={manhwaId ? `/manhwa/${manhwaId}` : '#'} className="flex items-center gap-4 p-2 -m-2 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700/40 transition-colors group">
+                <Link key={`${item.manhwa_id}_${item.chapter_id || index}`} to={manhwaId ? `/manhwa/${manhwaId}` : '#'} className="flex items-center gap-4 p-2 -m-2 rounded-xl hover:bg-bl-wash transition-colors group">
                   {item.cover_image || (item.manhwa || item).cover_image ? (
                     <img src={item.cover_image || (item.manhwa || item).cover_image} alt={title} className="w-12 h-16 object-cover rounded-xl shadow-sm shrink-0" />
                   ) : (
-                    <div className="w-12 h-16 bg-gray-100 rounded-xl flex items-center justify-center shrink-0"><BookOpen className="w-5 h-5 text-gray-400"/></div>
+                    <div className="w-12 h-16 bg-bl-wash rounded-xl flex items-center justify-center shrink-0"><BookOpen className="w-5 h-5 text-bl-muted"/></div>
                   )}
                   <div className="flex-1 min-w-0">
-                    <h3 className="font-medium text-gray-900 dark:text-gray-100 truncate group-hover:text-[#6B8CA8]">{title}</h3>
-                    <p className="text-sm text-[#6B8CA8] font-medium mt-0.5">
+                    <h3 className="font-medium text-bl-ink truncate group-hover:text-bl-primary-ink">{title}</h3>
+                    <p className="text-sm text-bl-primary-ink font-medium mt-0.5">
                       {chapterLabel}
                     </p>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-gray-300 shrink-0 group-hover:text-[#6B8CA8]" />
+                  <ChevronRight className="w-4 h-4 text-bl-muted shrink-0 group-hover:text-bl-primary-ink" />
                 </Link>
                 )
               })}
             </div>
           ) : (
-            <div className="text-center py-8 text-gray-400 text-sm">No hay actualizaciones recientes</div>
+            <div className="text-center py-8 text-bl-muted text-sm">No hay actualizaciones recientes</div>
           )}
         </motion.section>
 
@@ -157,14 +157,14 @@ export function Dashboard() {
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 0.3 }}
-          className="bg-white dark:bg-gray-800 p-5 rounded-[20px] shadow-sm border border-gray-100 dark:border-gray-700"
+          className="bg-bl-surface p-5 rounded-[20px] shadow-sm border border-bl-line"
         >
-          <div className="flex items-center justify-between mb-4 border-b border-gray-100 dark:border-gray-700 pb-3">
-            <h2 className="font-display text-sm font-bold text-gray-900 dark:text-gray-100">
+          <div className="flex items-center justify-between mb-4 border-b border-bl-line pb-3">
+            <h2 className="font-display text-sm font-bold text-bl-ink">
               Continuar leyendo
             </h2>
             {continueReading.length > 0 && (
-              <Button variant="ghost" size="sm" asChild className="text-[#6B8CA8] text-xs">
+              <Button variant="ghost" size="sm" asChild className="text-bl-primary-ink text-xs">
                 <Link to="/library?status=LEYENDO">Ver todas +</Link>
               </Button>
             )}
@@ -183,16 +183,16 @@ export function Dashboard() {
                     {manhwa.cover_image ? (
                       <img src={manhwa.cover_image} alt="cover" className="w-12 h-16 object-cover rounded-xl shadow-sm" />
                     ) : (
-                      <div className="w-12 h-16 bg-gray-100 rounded-xl flex items-center justify-center"><BookOpen className="w-5 h-5 text-gray-400"/></div>
+                      <div className="w-12 h-16 bg-bl-wash rounded-xl flex items-center justify-center"><BookOpen className="w-5 h-5 text-bl-muted"/></div>
                     )}
                     <div className="flex-1 min-w-0">
-                      <h3 className="font-medium text-gray-900 truncate">{manhwa.title_english || manhwa.title_romaji || manhwa.title}</h3>
+                      <h3 className="font-medium text-bl-ink truncate">{manhwa.title_english || manhwa.title_romaji || manhwa.title}</h3>
                       <div className="flex items-center justify-between mt-1 mb-1.5">
-                        <span className="text-xs text-gray-500 font-medium">Cap. {current} / {manhwa.chapters || '?'}</span>
-                        <span className="text-xs text-bl-blue font-bold">{percent}%</span>
+                        <span className="text-xs text-bl-muted font-medium">Cap. {current} / {manhwa.chapters || '?'}</span>
+                        <span className="text-xs text-bl-secondary font-bold">{percent}%</span>
                       </div>
-                      <div className="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden">
-                        <div className="h-full bg-bl-blue rounded-full" style={{ width: `${percent}%` }} />
+                      <div className="w-full h-1.5 bg-bl-wash rounded-full overflow-hidden">
+                        <div className="h-full bg-bl-secondary rounded-full" style={{ width: `${percent}%`}} />
                       </div>
                     </div>
                   </div>
@@ -200,7 +200,7 @@ export function Dashboard() {
               })}
             </div>
           ) : (
-            <div className="text-center py-8 text-gray-400 text-sm">No estás leyendo nada actualmente</div>
+            <div className="text-center py-8 text-bl-muted text-sm">No estás leyendo nada actualmente</div>
           )}
         </motion.section>
       </div>
@@ -211,9 +211,9 @@ export function Dashboard() {
           animate={{ opacity: 1, y: 0 }}
           className="text-center py-16"
         >
-          <BookOpen className="w-16 h-16 mx-auto text-gray-300 mb-4" />
-          <h3 className="font-display text-xl font-semibold text-gray-900 mb-2">Tu biblioteca está vacía</h3>
-          <p className="text-gray-500 mb-6">Empieza a buscar y agregar manhwas a tu biblioteca</p>
+          <BookOpen className="w-16 h-16 mx-auto text-bl-muted mb-4" />
+          <h3 className="font-display text-xl font-semibold text-bl-ink mb-2">Tu biblioteca está vacía</h3>
+          <p className="text-bl-muted mb-6">Empieza a buscar y agregar manhwas a tu biblioteca</p>
           <Button asChild variant="primary" size="lg">
             <Link to="/search">Buscar tu primer manhwa</Link>
           </Button>

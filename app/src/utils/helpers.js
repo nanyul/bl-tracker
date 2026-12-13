@@ -42,18 +42,6 @@ export function truncate(str, length = 100) {
   return str.slice(0, length).trim() + '...'
 }
 
-export function getStatusColor(status) {
-  const colors = {
-    LEYENDO: 'badge-reading',
-    PENDIENTE: 'badge-pending',
-    COMPLETADO: 'badge-completed',
-    PAUSADO: 'badge-paused',
-    ABANDONADO: 'badge-dropped',
-    RELECTURA: 'badge-re-reading',
-  }
-  return colors[status] || 'badge-pending'
-}
-
 export function getStatusLabel(status) {
   const labels = {
     LEYENDO: 'Leyendo',

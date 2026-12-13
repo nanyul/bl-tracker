@@ -73,10 +73,10 @@ export function SearchFilters({
           initial={{ opacity: 0, height: 0 }}
           animate={{ opacity: 1, height: 'auto' }}
           exit={{ opacity: 0, height: 0 }}
-          className="bg-white rounded-2xl border border-bl-sand/20 p-6 space-y-6 animate-in slide-down"
+          className="bg-bl-surface rounded-2xl border border-bl-line/20 p-6 space-y-6 animate-in slide-down"
         >
           <div className="flex items-center justify-between">
-            <h3 className="font-display font-semibold text-gray-900">Filtros de búsqueda</h3>
+            <h3 className="font-display font-semibold text-bl-ink">Filtros de búsqueda</h3>
             {hasActiveFilters && (
               <Button variant="ghost" size="sm" onClick={onClear}>
                 <X className="w-4 h-4 mr-1" />
@@ -100,8 +100,8 @@ export function SearchFilters({
                     className={cn(
                       'px-3 py-1.5 rounded-full text-sm font-medium transition-all duration-200',
                       filters.genres?.includes(genre)
-                        ? 'bg-bl-sage text-white shadow-soft'
-                        : 'bg-bl-sand/10 text-bl-sandDark hover:bg-bl-sage/10 hover:text-bl-sageDark'
+                        ? 'bg-bl-action text-white shadow-soft'
+                        : 'bg-bl-secondary/10 text-bl-muted hover:bg-bl-action/10 hover:text-bl-primary-ink'
                     )}
                   >
                     {genre}
@@ -124,8 +124,8 @@ export function SearchFilters({
                     className={cn(
                       'px-3 py-1.5 rounded-full text-sm font-medium transition-all duration-200',
                       filters.tags?.includes(tag)
-                        ? 'bg-bl-rose text-white shadow-soft'
-                        : 'bg-bl-rose/10 text-bl-roseDark hover:bg-bl-rose/20'
+                        ? 'bg-bl-action text-white shadow-soft'
+                        : 'bg-bl-action/10 text-bl-primary-ink hover:bg-bl-action/20'
                     )}
                   >
                     {tag}
@@ -148,8 +148,8 @@ export function SearchFilters({
                     className={cn(
                       'px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200 border-2',
                       filters.status === status.value
-                        ? 'bg-bl-sage border-bl-sage text-white'
-                        : 'bg-white border-bl-sand/20 text-bl-sandDark hover:border-bl-sage/50'
+                        ? 'bg-bl-action border-bl-action text-white'
+                        : 'bg-bl-surface border-bl-line/20 text-bl-muted hover:border-bl-action/50'
                     )}
                   >
                     {status.label}
@@ -172,8 +172,8 @@ export function SearchFilters({
                     className={cn(
                       'px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200 border-2',
                       filters.sort === option.value
-                        ? 'bg-bl-sand border-bl-sand text-white'
-                        : 'bg-white border-bl-sand/20 text-bl-sandDark hover:border-bl-sand/50'
+                        ? 'bg-bl-secondary border-bl-line text-white'
+                        : 'bg-bl-surface border-bl-line/20 text-bl-muted hover:border-bl-line/50'
                     )}
                   >
                     {option.label}
@@ -183,7 +183,7 @@ export function SearchFilters({
             </FilterSection>
           </div>
 
-          <div className="flex justify-end border-t border-bl-sand/20 pt-5">
+          <div className="flex justify-end border-t border-bl-line/20 pt-5">
             <Button variant="primary" onClick={onApply}>
               <Search className="w-4 h-4" />
               Buscar con filtros
@@ -197,17 +197,17 @@ export function SearchFilters({
 
 function FilterSection({ title, icon: Icon, expanded, onToggle, children }) {
   return (
-    <div className="border-t border-bl-sand/20 pt-4 first:border-0 first:pt-0">
+    <div className="border-t border-bl-line/20 pt-4 first:border-0 first:pt-0">
       <button
         onClick={onToggle}
         className="flex items-center justify-between w-full text-left"
         aria-expanded={expanded}
       >
         <div className="flex items-center gap-2">
-          <Icon className="w-5 h-5 text-bl-sand" />
-          <span className="font-medium text-gray-900">{title}</span>
+          <Icon className="w-5 h-5 text-bl-muted" />
+          <span className="font-medium text-bl-ink">{title}</span>
         </div>
-        {expanded ? <ChevronUp className="w-5 h-5 text-bl-sand" /> : <ChevronDown className="w-5 h-5 text-bl-sand" />}
+        {expanded ? <ChevronUp className="w-5 h-5 text-bl-muted" /> : <ChevronDown className="w-5 h-5 text-bl-muted" />}
       </button>
       <AnimatePresence>
         {expanded && (

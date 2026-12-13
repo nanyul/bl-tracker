@@ -297,9 +297,9 @@ export function ManhwaDetail() {
   if (!manhwa) {
     return (
       <div className="page-container text-center py-16">
-        <AlertCircle className="w-16 h-16 mx-auto text-bl-sand/50 mb-4" />
-        <h2 className="font-display text-2xl font-semibold text-gray-900 mb-2">Obra no encontrada</h2>
-        <p className="text-bl-sand mb-6">La obra que buscas no existe o ha sido eliminada.</p>
+        <AlertCircle className="w-16 h-16 mx-auto text-bl-muted/50 mb-4" />
+        <h2 className="font-display text-2xl font-semibold text-bl-ink mb-2">Obra no encontrada</h2>
+        <p className="text-bl-muted mb-6">La obra que buscas no existe o ha sido eliminada.</p>
         <Button asChild variant="primary">
           <Link to="/search">Buscar otras obras</Link>
         </Button>
@@ -349,12 +349,6 @@ export function ManhwaDetail() {
   const raventardSelected = hasRaventard && activeTab === 'raventard'
   const progressLimit = externalWorkUrl ? Number(chapters.at(-1)?.chapter_number ?? totalChapters ?? 0) : (totalChapters || chapters.length)
 
-  const statusColors = {
-    RELEASING: 'bg-bl-sage/10 text-bl-sageDark border-bl-sage/30',
-    FINISHED: 'bg-bl-rose/10 text-bl-roseDark border-bl-rose/30',
-    HIATUS: 'bg-bl-sand/20 text-bl-sandDark border-bl-sand/30',
-    CANCELLED: 'bg-gray-100 text-gray-500 border-gray-200',
-  }
 
   // Safely parse JSON arrays from API strings
   const parseJsonArray = (value) => {
@@ -372,12 +366,12 @@ export function ManhwaDetail() {
   const parsedTags = parseJsonArray(tags)
 
   const libraryStatusStyles = {
-    LEYENDO: { icon: BookOpen, className: 'bg-[#C9B297]/20 text-[#6B8CA8] border-[#C9B297]/30' },
-    PENDIENTE: { icon: Calendar, className: 'bg-[#EEEFE8] text-[#8A7A6A] border border-[#C9B297]/30' },
-    COMPLETADO: { icon: CheckCircle, className: 'bg-[#8FBC93]/15 text-[#6BAE75] border-[#8FBC93]/30' },
-    PAUSADO: { icon: Bell, className: 'bg-gray-100 text-gray-500 border-gray-200' },
-    ABANDONADO: { icon: X, className: 'bg-gray-100 text-gray-600 border-gray-200' },
-    RELECTURA: { icon: RefreshCw, className: 'bg-[#E9ACBB]/15 text-[#C07A8A] border-[#E9ACBB]/30' },
+    LEYENDO: { icon: BookOpen},
+    PENDIENTE: { icon: Calendar},
+    COMPLETADO: { icon: CheckCircle},
+    PAUSADO: { icon: Bell},
+    ABANDONADO: { icon: X},
+    RELECTURA: { icon: RefreshCw},
   }
 
   const currentLibraryStatus = libraryEntry?.status || 'PENDIENTE'
@@ -395,7 +389,7 @@ export function ManhwaDetail() {
       >
         <div className="lg:col-span-4">
           <div className="sticky top-8">
-            <div className="relative aspect-[3/4] rounded-[32px] overflow-hidden bg-gray-100 shadow-sm border border-gray-100">
+            <div className="relative aspect-[3/4] rounded-[32px] overflow-hidden bg-bl-wash shadow-sm border border-bl-line">
               {coverImage ? (
                 <img 
                   src={coverImage} 
@@ -403,12 +397,12 @@ export function ManhwaDetail() {
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <div className="w-full h-full flex items-center justify-center text-gray-400">
+                <div className="w-full h-full flex items-center justify-center text-bl-muted">
                   <BookOpen className="w-20 h-20 opacity-50" />
                 </div>
               )}
               {/* Overlay with Title like in mockup */}
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-6 pt-20">
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-bl-scrim/80 via-bl-scrim/40 to-transparent p-6 pt-20">
                 <h1 className="font-display text-4xl font-bold text-white uppercase tracking-wider">
                   {displayTitle}
                 </h1>
@@ -427,10 +421,10 @@ export function ManhwaDetail() {
             )}
 
             {isAuthenticated && libraryEntry && (
-              <div className="mt-6 rounded-2xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 p-3 space-y-3 shadow-sm">
+              <div className="mt-6 rounded-2xl border border-bl-line bg-bl-surface p-3 space-y-3 shadow-sm">
                 <div className="flex items-center justify-between px-1">
-                  <span className="text-xs font-semibold uppercase tracking-wide text-gray-500">Mi estado</span>
-                  <span className="text-[11px] text-[#8FBC93] font-medium">● Actualizado</span>
+                  <span className="text-xs font-semibold uppercase tracking-wide text-bl-muted">Mi estado</span>
+                  <span className="text-[11px] text-bl-primary-ink font-medium">● Actualizado</span>
                 </div>
                 <div className="grid grid-cols-3 sm:grid-cols-3 gap-1.5">
                   {Object.entries(libraryStatusStyles).map(([status, { icon: Icon }]) => {
@@ -439,13 +433,14 @@ export function ManhwaDetail() {
                       <motion.button
                         key={status}
                         onClick={() => handleUpdateStatus(status)}
+                        data-reading-state={status}
                         disabled={updating}
                         whileTap={{ scale: 0.96 }}
                         animate={active ? { scale: [1, 1.04, 1] } : {}}
                         transition={{ duration: 0.3 }}
                         className={cn(
                           'h-9 rounded-full border text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1 transition-all disabled:opacity-60',
-                          active ? 'bg-[#E9ACBB] border-[#E9ACBB] text-white shadow-md ring-2 ring-[#E9ACBB]/30' : 'bg-white dark:bg-gray-700 border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50'
+                          active ? 'state-tone border-current' : 'bg-bl-surface border-bl-line state-text hover:bg-bl-wash'
                         )}
                       >
                         <motion.span animate={active ? { rotate: 360, scale: 1.1 } : { rotate: 0, scale: 1 }} transition={{ duration: 0.4 }}>
@@ -460,14 +455,14 @@ export function ManhwaDetail() {
                 <div className="flex gap-2">
                   <Button
                     variant="outline"
-                    className="flex-1 rounded-xl border-gray-200 text-gray-600 hover:bg-gray-50 text-sm"
+                    className="flex-1 rounded-xl border-bl-line text-bl-muted hover:bg-bl-wash text-sm"
                     onClick={() => setShowConfirmRemove(true)}
                   >
                     Quitar de biblioteca
                   </Button>
                   <Button
                     variant={libraryEntry.favorite ? 'primary' : 'outline'}
-                    className={cn('w-12 rounded-xl', libraryEntry.favorite ? 'bg-[#E9ACBB] border-[#E9ACBB]' : 'border-gray-200 text-gray-400')}
+                    className={cn('w-12 rounded-xl', libraryEntry.favorite ? 'bg-[var(--favorite-bg)] border-[var(--favorite-ink)] text-[var(--favorite-ink)]' : 'border-bl-line text-[var(--favorite-ink)]')}
                     onClick={handleToggleFavorite}
                     aria-label={libraryEntry.favorite ? 'Quitar de favoritos' : 'Añadir a favoritos'}
                   >
@@ -482,68 +477,68 @@ export function ManhwaDetail() {
         <div className="lg:col-span-8 lg:pl-4">
           <div className="mb-8">
             <div className="flex items-center gap-3 mb-3">
-              <h1 className="font-display text-3xl font-bold text-gray-900 dark:text-gray-100">
+              <h1 className="font-display text-3xl font-bold text-bl-ink">
                 {displayTitle}
               </h1>
               {libraryEntry && (
-                <Heart className={cn("w-5 h-5 text-[#E9ACBB]", libraryEntry.favorite && "fill-current")} />
+                <Heart className={cn("w-5 h-5 text-[var(--favorite-ink)]", libraryEntry.favorite && "fill-current")} />
               )}
             </div>
 
             <div className="flex flex-wrap items-center gap-1.5 mb-3">
               {formatGenres().slice(0, 4).map((genre) => (
-                <span key={genre} className="text-[11px] px-2.5 py-1 rounded-full bg-[#C9B297]/20 text-[#6B8CA8] dark:bg-[#C9B297]/15 font-medium">{genre}</span>
+                <span key={genre} className="text-[11px] px-2.5 py-1 rounded-full bg-bl-wash text-bl-primary-ink font-medium">{genre}</span>
               ))}
-              <span className="text-[11px] px-2.5 py-1 rounded-full bg-[#E9ACBB]/20 text-[#C07A8A] font-medium">BL</span>
+              <span className="text-[11px] px-2.5 py-1 rounded-full bg-[var(--favorite-bg)] text-[var(--favorite-ink)] font-medium">BL</span>
               {is_adult && (
-                <span className="text-[11px] px-2.5 py-1 rounded-full bg-amber-100 text-amber-700 font-medium">Adulto</span>
+                <span className="text-[11px] px-2.5 py-1 rounded-full bg-[var(--pending-bg)] text-[var(--pending-ink)] font-medium">Adulto</span>
               )}
             </div>
 
             <div className="flex items-center gap-2 text-xs mb-6">
-              <div className="flex items-center gap-1.5 text-amber-600 font-semibold bg-amber-50 dark:bg-amber-900/20 px-2.5 py-1 rounded-full border border-amber-100 dark:border-amber-800">
+              <div className="flex items-center gap-1.5 text-[var(--pending-ink)] font-semibold bg-[var(--pending-bg)] px-2.5 py-1 rounded-full border border-[var(--pending-ink)]">
                 <Star className="w-3.5 h-3.5 fill-current" />
                 {average_score ? (average_score / 10).toFixed(1) : 'N/A'} 
-                <span className="text-amber-600/60 font-normal">({popularity ? Math.round(popularity/1000) + 'k' : '0'})</span>
+                <span className="text-[var(--pending-ink)] font-normal">({popularity ? Math.round(popularity/1000) + 'k' : '0'})</span>
               </div>
-              <span className="text-[11px] px-2.5 py-1 rounded-full bg-[#8FBC93]/15 text-[#6BAE75] font-medium border border-[#8FBC93]/20">{publicationStatus==='FINISHED'?'Finalizado':publicationStatus==='RELEASING'?'En emisión':getStatusLabel(publicationStatus)}</span>
+              <span className="text-[11px] px-2.5 py-1 rounded-full bg-bl-wash text-bl-primary-ink font-medium">{publicationStatus==='FINISHED'?'Finalizado':publicationStatus==='RELEASING'?'En emisión':getStatusLabel(publicationStatus)}</span>
             </div>
 
             <div className="mb-8">
-              <h3 className="font-display text-xl font-bold text-gray-900 mb-3">Sinopsis</h3>
-              <div className="text-gray-600 leading-relaxed text-sm/6 sm:text-base/7">
+              <h3 className="font-display text-xl font-bold text-bl-ink mb-3">Sinopsis</h3>
+              <div className="text-bl-muted leading-relaxed text-sm/6 sm:text-base/7">
                 {description ? description.replace(/<[^>]*>?/gm, '') : 'No hay sinopsis disponible.'}
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-4 py-4 border-y border-gray-100 dark:border-gray-700 mb-6 text-center bg-gray-50/50 dark:bg-gray-800/50 rounded-xl">
+            <div className="grid grid-cols-3 gap-4 py-4 border-y border-bl-line mb-6 text-center bg-bl-canvas/50 rounded-xl">
               <div>
-                <p className="text-[11px] text-gray-400 uppercase tracking-wide">Autor</p>
-                <p className="font-medium text-sm text-gray-900 dark:text-gray-100 mt-0.5">{parsedTags.find(t => t.category === 'Cast-Main')?.name || 'Desconocido'}</p>
+                <p className="text-[11px] text-bl-muted uppercase tracking-wide">Autor</p>
+                <p className="font-medium text-sm text-bl-ink mt-0.5">{parsedTags.find(t => t.category === 'Cast-Main')?.name || 'Desconocido'}</p>
               </div>
               <div>
-                <p className="text-[11px] text-gray-400 uppercase tracking-wide">Estado</p>
-                <p className="font-medium text-sm text-gray-900 dark:text-gray-100 mt-0.5">{getStatusLabel(publicationStatus)}</p>
+                <p className="text-[11px] text-bl-muted uppercase tracking-wide">Estado</p>
+                <p className="font-medium text-sm text-bl-ink mt-0.5">{getStatusLabel(publicationStatus)}</p>
               </div>
               <div>
-                <p className="text-[11px] text-gray-400 uppercase tracking-wide">Capítulos</p>
-                <p className="font-medium text-sm text-gray-900 dark:text-gray-100 mt-0.5">{totalChapters || '?'}</p>
+                <p className="text-[11px] text-bl-muted uppercase tracking-wide">Capítulos</p>
+                <p className="font-medium text-sm text-bl-ink mt-0.5">{totalChapters || '?'}</p>
               </div>
             </div>
           </div>
 
           <div>
-            <div className="flex gap-6 mb-6 border-b border-gray-100 dark:border-gray-700">
-              <button type="button" onClick={() => setActiveTab('main')} aria-pressed={!raventardSelected} className="pb-3 text-sm font-semibold text-[#6B8CA8] dark:text-[#8FB0CC] relative">
+            <div className="flex gap-6 mb-6 border-b border-bl-line">
+              <button type="button" onClick={() => setActiveTab('main')} aria-pressed={!raventardSelected} className="pb-3 text-sm font-semibold text-bl-primary-ink relative">
                 Capítulos
-                {!raventardSelected && <motion.div layoutId="activeTab" className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#C9B297]" />}
+                {!raventardSelected && <motion.div layoutId="activeTab" className="absolute bottom-0 left-0 right-0 h-0.5 bg-bl-secondary" />}
               </button>
-              {hasRaventard && <button type="button" aria-pressed={raventardSelected} className="pb-3 text-sm font-semibold text-[#6B8CA8] dark:text-[#8FB0CC] relative" onClick={() => {
+              {hasRaventard && <button type="button" aria-pressed={raventardSelected} className="pb-3 text-sm font-semibold text-bl-primary-ink relative" onClick={() => {
                 setActiveTab('raventard')
                 if (!raventardChapters && !raventardLoading) loadRaventardChapters()
               }}>
                 Raventard
-                {raventardSelected && <motion.div layoutId="activeTab" className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#C9B297]" />}
+                {raventardSelected && <motion.div layoutId="activeTab" className="absolute bottom-0 left-0 right-0 h-0.5 bg-bl-secondary" />}
               </button>}
             </div>
 
@@ -573,7 +568,7 @@ export function ManhwaDetail() {
                       <Button variant="outline" asChild>
                         <a href={externalWorkUrl} target="_blank" rel="noreferrer">Abrir ficha en {externalWorkSource}</a>
                       </Button>
-                      {chapterNotice && <p role="status" className="text-sm text-bl-sand">{chapterNotice}</p>}
+                      {chapterNotice && <p role="status" className="text-sm text-bl-muted">{chapterNotice}</p>}
                       {!libraryEntry && chapters.length > 0 && <ChapterList chapters={chapters} currentChapter={0} onChapterClick={handleOpenChapter} />}
                     </div>
                   )}
@@ -604,9 +599,9 @@ export function ManhwaDetail() {
                       </div>
                     </>
                   ) : (
-                    <div className="text-center py-12 bg-gray-50 rounded-[24px]">
-                      <BookOpen className="w-16 h-16 mx-auto text-gray-300 mb-4" />
-                      <p className="text-gray-500 mb-4 font-medium">Agrega esta obra a tu biblioteca para llevar el progreso.</p>
+                    <div className="text-center py-12 bg-bl-canvas rounded-[24px]">
+                      <BookOpen className="w-16 h-16 mx-auto text-bl-muted mb-4" />
+                      <p className="text-bl-muted mb-4 font-medium">Agrega esta obra a tu biblioteca para llevar el progreso.</p>
                       {isAuthenticated ? (
                         <Button variant="primary" onClick={() => setShowAddModal(true)}>
                           Añadir a mi biblioteca
@@ -629,7 +624,7 @@ export function ManhwaDetail() {
 
       <Modal isOpen={showAddModal} onClose={() => { setShowAddModal(false); setAddSelected(null); setAddFav(false) }} title="Añadir a mi biblioteca" size="md">
         <div className="p-6 space-y-4">
-          <p className="text-sm text-gray-600 dark:text-gray-400">¿Cómo quieres empezar esta obra?</p>
+          <p className="text-sm text-bl-muted">¿Cómo quieres empezar esta obra?</p>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {Object.entries({
               LEYENDO: BookOpen,
@@ -644,12 +639,13 @@ export function ManhwaDetail() {
                 <motion.button
                   key={status}
                   onClick={() => setAddSelected(status)}
+                  data-reading-state={status}
                   whileTap={{ scale: 0.96 }}
                   animate={selected ? { scale: [1, 1.03, 1] } : {}}
                   transition={{ duration: 0.35 }}
                   className={cn(
                     'h-10 sm:h-11 rounded-full border text-[11px] sm:text-[13px] font-semibold flex items-center justify-center gap-1 sm:gap-1.5 px-2 transition-all whitespace-nowrap',
-                    selected ? 'bg-[#E9ACBB] border-[#E9ACBB] text-white shadow-md' : 'bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50'
+                    selected ? 'state-tone border-current' : 'bg-bl-surface border-bl-line state-text hover:bg-bl-wash'
                   )}
                 >
                   <motion.span
@@ -666,7 +662,7 @@ export function ManhwaDetail() {
           </div>
           <motion.button
             onClick={() => setAddFav(v => !v)}
-            className={cn('w-full h-11 rounded-full border flex items-center justify-center gap-2 text-sm font-semibold transition-all', addFav ? 'bg-[#E9ACBB] border-[#E9ACBB] text-white' : 'bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-300')}
+            className={cn('w-full h-11 rounded-full border flex items-center justify-center gap-2 text-sm font-semibold transition-all', addFav ? 'bg-[var(--favorite-bg)] border-[var(--favorite-ink)] text-[var(--favorite-ink)]' : 'bg-bl-surface border-bl-line text-[var(--favorite-ink)]')}
             animate={addFav ? { scale: [1, 1.02, 1] } : {}}
             transition={{ duration: 0.3 }}
           >
@@ -677,7 +673,7 @@ export function ManhwaDetail() {
             <Button variant="ghost" className="flex-1" onClick={() => { setShowAddModal(false); setAddSelected(null); setAddFav(false) }}>Cancelar</Button>
             <Button
               variant="primary"
-              className="flex-1 bg-[#E9ACBB] hover:bg-[#D89BAA]"
+              className="flex-1 bg-bl-action hover:bg-bl-action-hover"
               disabled={!addSelected || updating}
               isLoading={updating}
               onClick={() => handleAddToLibrary({

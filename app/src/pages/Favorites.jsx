@@ -62,11 +62,11 @@ export function Favorites() {
       >
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h1 className="font-display text-3xl font-bold text-gray-900 flex items-center gap-3">
-              <Heart className="w-10 h-10 text-bl-rose" />
+            <h1 className="font-display text-3xl font-bold text-bl-ink flex items-center gap-3">
+              <Heart className="w-10 h-10 text-[var(--favorite-ink)]" />
               Favoritos
             </h1>
-            <p className="text-bl-sand mt-1">
+            <p className="text-bl-muted mt-1">
               {favorites.length} obra{favorites.length !== 1 ? 's' : ''} en tus favoritos
             </p>
           </div>
@@ -100,9 +100,9 @@ export function Favorites() {
             animate={{ opacity: 1, y: 0 }}
             className="text-center py-16"
           >
-            <Heart className="w-16 h-16 mx-auto text-bl-rose/50 mb-4" />
-            <h3 className="font-display text-xl font-semibold text-gray-900 mb-2">No tienes favoritos aún</h3>
-            <p className="text-bl-sand mb-6">Marca obras con el corazón para añadirlas aquí</p>
+            <Heart className="w-16 h-16 mx-auto text-bl-primary-ink/50 mb-4" />
+            <h3 className="font-display text-xl font-semibold text-bl-ink mb-2">No tienes favoritos aún</h3>
+            <p className="text-bl-muted mb-6">Marca obras con el corazón para añadirlas aquí</p>
             <Button asChild variant="primary" size="lg">
               <a href="/search">Buscar obras</a>
             </Button>

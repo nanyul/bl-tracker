@@ -52,23 +52,24 @@ export function ChapterProgress({
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="text-sm font-bold text-gray-900 dark:text-gray-100">
+          <span className="text-sm font-bold text-bl-ink">
             Cap. {localChapter} / {totalChapters || '?'}
           </span>
           {newChaptersCount > 0 && (
-            <span className="px-2 py-0.5 bg-[#E9ACBB]/15 text-[#C07A8A] rounded-full text-[11px] font-medium">
+            <span className="px-2 py-0.5 bg-bl-action/15 text-[var(--favorite-ink)] rounded-full text-[11px] font-medium">
               +{newChaptersCount} nuevos
             </span>
           )}
-          <span className="text-[11px] font-semibold text-gray-500 dark:text-gray-400 ml-2">RELEASING</span>
+          <span className="text-[11px] font-semibold text-bl-muted ml-2">RELEASING</span>
         </div>
       </div>
 
-      <div className="h-2 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden">
+      <div className="h-2 bg-bl-wash rounded-full overflow-hidden">
         <motion.div
           initial={{ width: 0 }}
           animate={{ width: `${progress}%` }}
-          className="h-full rounded-full bg-[#8FBC93] transition-all duration-500"
+          data-reading-state={status || "LEYENDO"}
+          className="state-fill h-full rounded-full transition-all duration-500"
         />
       </div>
 
@@ -79,7 +80,7 @@ export function ChapterProgress({
           onClick={handleDecrement}
           disabled={localChapter <= 0 || isLoading}
           aria-label="Capítulo anterior"
-          className="w-8 h-8 rounded-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 text-gray-700"
+          className="w-8 h-8 rounded-full bg-bl-surface border border-bl-line text-bl-ink"
         >
           <Minus className="w-4 h-4" />
         </Button>
@@ -96,18 +97,18 @@ export function ChapterProgress({
                   value={localChapter}
                   onChange={(event) => setLocalChapter(Math.max(0, Number(event.target.value) || 0))}
                   onKeyDown={(event) => event.key === 'Enter' && handleManualSubmit()}
-                  className="w-16 rounded-lg border border-gray-200 bg-white px-2 py-1 text-center text-sm font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#E9ACBB]"
+                  className="w-16 rounded-lg border border-bl-line bg-bl-surface px-2 py-1 text-center text-sm font-bold text-bl-ink focus:outline-none focus:ring-2 focus:ring-bl-primary"
                   aria-label="Número de capítulo"
                   autoFocus
                 />
-                <Button variant="primary" size="sm" onClick={handleManualSubmit} disabled={isLoading} aria-label="Guardar capítulo" className="w-8 h-8 rounded-full bg-[#E9ACBB]">
+                <Button variant="primary" size="sm" onClick={handleManualSubmit} disabled={isLoading} aria-label="Guardar capítulo" className="w-8 h-8 rounded-full bg-bl-action">
                   <Check className="w-4 h-4" />
                 </Button>
               </>
             ) : (
               <button
                 type="button"
-                className="min-w-8 rounded-full px-3 py-1 text-sm font-bold text-gray-900 dark:text-gray-100 bg-gray-50 dark:bg-gray-800 hover:bg-gray-100"
+                className="min-w-8 rounded-full px-3 py-1 text-sm font-bold text-bl-ink bg-bl-canvas hover:bg-bl-wash"
                 onClick={() => setIsEditing(true)}
                 aria-label="Editar número de capítulo"
               >
@@ -116,7 +117,7 @@ export function ChapterProgress({
             )}
           </div>
           {totalChapters && localChapter > 0 && (
-            <span className="text-[10px] text-gray-400 mt-1">{Math.round(progress)}% completado</span>
+            <span className="text-[10px] text-bl-muted mt-1">{Math.round(progress)}% completado</span>
           )}
         </div>
 
@@ -126,7 +127,7 @@ export function ChapterProgress({
           onClick={handleIncrement}
           disabled={localChapter >= totalChapters || isLoading}
           aria-label="Siguiente capítulo"
-          className="w-8 h-8 rounded-full bg-[#E9ACBB] hover:bg-[#D89BAA] text-white"
+          className="w-8 h-8 rounded-full bg-bl-action hover:bg-bl-action-hover text-white"
         >
           <Plus className="w-4 h-4" />
         </Button>
@@ -136,7 +137,7 @@ export function ChapterProgress({
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="flex items-center gap-2 p-3 bg-[#8FBC93]/10 rounded-xl text-[#6BAE75] text-sm"
+          className="flex items-center gap-2 p-3 bg-[var(--completed-bg)] rounded-xl text-[var(--completed-ink)] text-sm"
         >
           <CheckCircle className="w-5 h-5 shrink-0" />
           <span>¡Completado! {status === 'RELECTURA' ? 'Iniciando relectura...' : '¿Quieres marcarlo como relectura?'}</span>
@@ -179,8 +180,8 @@ export function ChapterList({ chapters = [], currentChapter, onChapterClick, onT
             className={cn(
               'w-full flex items-center justify-between p-3 rounded-xl border transition-all duration-200 text-left',
               isRead
-                ? 'bg-[#EEF5EE] border-[#8FBC93]/20 hover:bg-[#E6F2E8]'
-                : 'bg-white dark:bg-gray-800 border-gray-100 dark:border-gray-700 hover:border-gray-200'
+                ? 'bg-[var(--completed-bg)] border-bl-line hover:bg-bl-wash'
+                : 'bg-bl-surface border-bl-line hover:border-bl-line'
             )}
           >
             {chapter.external_source === 'catharsis' && chapter.external_url ? (
@@ -188,12 +189,12 @@ export function ChapterList({ chapters = [], currentChapter, onChapterClick, onT
                 href={chapter.external_url}
                 target="_blank"
                 rel="noreferrer"
-                className="flex min-w-0 flex-1 items-center gap-3 text-left text-gray-900 dark:text-gray-100"
+                className="flex min-w-0 flex-1 items-center gap-3 text-left text-bl-ink"
                 aria-label={`Abrir capítulo ${chapter.chapter_number} en Catharsis`}
               >
                 {isRead && <CheckCircle aria-hidden="true" className="h-4 w-4 shrink-0" />}
                 <span className="flex-1 truncate text-sm font-semibold">{chapter.title || `Capítulo ${chapter.chapter_number}`}</span>
-                <ExternalLink aria-hidden="true" className="h-4 w-4 shrink-0 text-gray-500" />
+                <ExternalLink aria-hidden="true" className="h-4 w-4 shrink-0 text-bl-muted" />
               </a>
             ) : chapter.external_url ? (
               <button type="button" onClick={() => onChapterClick?.(chapter)} className="flex items-center gap-3 min-w-0 flex-1 text-left">
@@ -203,8 +204,8 @@ export function ChapterList({ chapters = [], currentChapter, onChapterClick, onT
               <span className={cn(
                 'w-9 h-9 rounded-lg flex items-center justify-center text-[11px] font-bold shrink-0',
                 isRead
-                  ? 'bg-[#8FBC93] text-white'
-                  : 'bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400'
+                  ? 'bg-[var(--completed-bg)] text-[var(--completed-ink)]'
+                  : 'bg-bl-wash text-bl-ink'
               )}>
                 {isRead ? (
                   <CheckCircle className="w-4 h-4" />
@@ -213,10 +214,10 @@ export function ChapterList({ chapters = [], currentChapter, onChapterClick, onT
                 )}
               </span>
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-bold text-gray-900 dark:text-gray-100 truncate">
-                  Cap. {formattedNum} <span className="font-normal text-gray-500 dark:text-gray-400">: {chapter.title || 'Sin título'}</span>
+                <p className="text-sm font-bold text-bl-ink truncate">
+                  Cap. {formattedNum} <span className="font-normal text-bl-muted">: {chapter.title || 'Sin título'}</span>
                 </p>
-                <p className="text-[11px] text-gray-400">
+                <p className="text-[11px] text-bl-muted">
                   {chapter.publish_date ? new Date(chapter.publish_date).toLocaleDateString('es-ES') : '—'}
                 </p>
               </div>
@@ -226,7 +227,7 @@ export function ChapterList({ chapters = [], currentChapter, onChapterClick, onT
               aria-label={isChecked ? 'Marcar como no leído' : 'Marcar como leído'}
               title={isChecked ? 'Quitar marca' : 'Marcar como leído (no afecta progreso)'}
               className={cn('ml-2 w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-colors border',
-                isChecked ? 'bg-[#8FBC93] text-white border-[#8FBC93]' : isProgressRead ? 'bg-[#8FBC93]/20 text-[#8FBC93] border-[#8FBC93]/30' : 'bg-white dark:bg-gray-700 text-gray-400 border-gray-300 dark:border-gray-600 hover:border-[#8FBC93]/40')}
+                isChecked ? 'bg-[var(--completed-bg)] text-[var(--completed-ink)] border-current' : isProgressRead ? 'bg-[var(--completed-bg)] text-[var(--completed-ink)] border-bl-line' : 'bg-bl-surface text-bl-muted border-bl-line hover:border-bl-action/40')}
             >
               <Check className="w-4 h-4" />
             </button>}
@@ -246,7 +247,7 @@ export function ChapterList({ chapters = [], currentChapter, onChapterClick, onT
       )}
 
       {chapters.length === 0 && (
-        <div className="text-center py-8 text-bl-sand">
+        <div className="text-center py-8 text-bl-muted">
           <BookOpen className="w-12 h-12 mx-auto mb-3 opacity-50" />
           <p>No hay capítulos disponibles aún</p>
         </div>

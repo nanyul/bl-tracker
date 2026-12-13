@@ -26,11 +26,11 @@ export function SearchResults({
         animate={{ opacity: 1, y: 0 }}
         className="text-center py-16"
       >
-        <Search className="w-16 h-16 mx-auto text-bl-sand/50 mb-4" />
-        <h3 className="font-display font-semibold text-gray-900 mb-2">
+        <Search className="w-16 h-16 mx-auto text-bl-muted/50 mb-4" />
+        <h3 className="font-display font-semibold text-bl-ink mb-2">
           No se encontraron resultados
         </h3>
-        <p className="text-bl-sand mb-6">
+        <p className="text-bl-muted mb-6">
           No hay obras que coincidan con <span className="font-medium">"{query}"</span>
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
@@ -113,10 +113,10 @@ export function SearchPageHeader({ query, resultCount, onLayoutChange, layout })
     >
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div>
-          <h1 className="font-display text-3xl font-bold text-gray-900">
-            Resultados para <span className="text-bl-sage">"{query}"</span>
+          <h1 className="font-display text-3xl font-bold text-bl-ink">
+            Resultados para <span className="text-bl-primary-ink">"{query}"</span>
           </h1>
-          <p className="text-bl-sand mt-1">
+          <p className="text-bl-muted mt-1">
             {resultCount} obra{resultCount !== 1 ? 's' : ''} encontrada{resultCount !== 1 ? 's' : ''}
           </p>
         </div>

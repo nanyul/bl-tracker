@@ -70,7 +70,7 @@ export function SearchBar({
     <div ref={wrapperRef} className={cn('relative w-full', className)}>
       <form onSubmit={handleSubmit} className="relative">
         <div className="relative">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-bl-sand pointer-events-none" />
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-bl-muted pointer-events-none" />
           <input
             ref={inputRef}
             type="text"
@@ -84,7 +84,7 @@ export function SearchBar({
             placeholder={placeholder}
             className={cn(
               'input pl-12 pr-12 py-3.5 text-lg',
-              isFocused && 'ring-2 ring-bl-sage border-transparent'
+              isFocused && 'ring-2 ring-bl-primary border-transparent'
             )}
             autoComplete="off"
             aria-label="Buscar"
@@ -95,14 +95,14 @@ export function SearchBar({
             <button
               type="button"
               onClick={handleClear}
-              className="absolute right-4 top-1/2 -translate-y-1/2 p-1 rounded-lg text-bl-sand hover:bg-bl-sand/10 transition-colors"
+              className="absolute right-4 top-1/2 -translate-y-1/2 p-1 rounded-lg text-bl-muted hover:bg-bl-secondary/10 transition-colors"
               aria-label="Limpiar búsqueda"
             >
               <X className="w-5 h-5" />
             </button>
           )}
           {isLoading && (
-            <Loader2 className="absolute right-10 top-1/2 -translate-y-1/2 w-5 h-5 text-bl-sage animate-spin" />
+            <Loader2 className="absolute right-10 top-1/2 -translate-y-1/2 w-5 h-5 text-bl-primary-ink animate-spin" />
           )}
         </div>
 
@@ -113,7 +113,7 @@ export function SearchBar({
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
-              className="absolute top-full left-0 right-0 mt-2 bg-white rounded-xl shadow-elevated border border-bl-sand/20 overflow-hidden z-50 max-h-60 overflow-y-auto"
+              className="absolute top-full left-0 right-0 mt-2 bg-bl-surface rounded-xl shadow-elevated border border-bl-line/20 overflow-hidden z-50 max-h-60 overflow-y-auto"
               role="listbox"
             >
               {suggestions.map((item, index) => (
@@ -129,18 +129,18 @@ export function SearchBar({
                       onSearch?.(item.title_english || item.title_romaji || item.title)
                       setShowSuggestions(false)
                     }}
-                    className="w-full px-4 py-3 text-left hover:bg-bl-sand/10 flex items-center gap-3"
+                    className="w-full px-4 py-3 text-left hover:bg-bl-secondary/10 flex items-center gap-3"
                     role="option"
                   >
                     {item.cover_image && (
                       <img src={item.cover_image} alt="" className="w-10 h-14 object-cover rounded" />
                     )}
                     <div className="flex-1 min-w-0">
-                      <p className="font-medium text-gray-900 truncate">
+                      <p className="font-medium text-bl-ink truncate">
                         {item.title_english || item.title_romaji || item.title}
                       </p>
                       {item.title_romaji && item.title_english !== item.title_romaji && (
-                        <p className="text-sm text-bl-sand truncate">{item.title_romaji}</p>
+                        <p className="text-sm text-bl-muted truncate">{item.title_romaji}</p>
                       )}
                     </div>
                   </button>

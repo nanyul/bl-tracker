@@ -39,10 +39,10 @@ export function Login() {
     <div className="flex flex-col h-full justify-center">
       <div className="text-center mb-8">
         <img src="/favicon-bltracker.png" alt="" width="64" height="64" className="mx-auto mb-3 block" />
-        <h1 className="text-3xl font-display font-bold text-gray-900 dark:text-gray-100 mb-2">
+        <h1 className="text-3xl font-display font-bold text-bl-ink mb-2">
           BL Tracker
         </h1>
-        <p className="text-sm text-gray-600 dark:text-gray-400">Iniciar sesión</p>
+        <p className="text-sm text-bl-muted">Iniciar sesión</p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-5" noValidate>
@@ -73,16 +73,16 @@ export function Login() {
         <Button
           type="submit"
           variant="primary"
-          className="w-full mt-8 py-3.5 text-lg shadow-bl-rose/20"
+          className="w-full mt-8 py-3.5 text-lg"
           disabled={loading}
           isLoading={loading}
         >
           Iniciar sesión
         </Button>
 
-        <p className="mt-6 text-center text-sm text-gray-600 dark:text-gray-400">
+        <p className="mt-6 text-center text-sm text-bl-muted">
           ¿No tienes cuenta?{' '}
-          <Link to="/register" className="font-semibold text-[#833A78] hover:underline dark:text-[#F0B4DE]">
+          <Link to="/register" className="font-semibold text-bl-primary-ink hover:underline">
             Regístrate
           </Link>
         </p>

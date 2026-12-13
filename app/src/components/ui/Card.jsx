@@ -15,7 +15,7 @@ export const Card = forwardRef(function Card({ className, children, hover = true
 
 export function CardHeader({ className, children, ...props }) {
   return (
-    <div className={cn('px-6 py-4 border-b border-bl-sand/20', className)} {...props}>
+    <div className={cn('px-6 py-4 border-b border-bl-line/20', className)} {...props}>
       {children}
     </div>
   )
@@ -31,7 +31,7 @@ export function CardContent({ className, children, ...props }) {
 
 export function CardFooter({ className, children, ...props }) {
   return (
-    <div className={cn('px-6 py-4 border-t border-bl-sand/20 bg-bl-cream/50', className)} {...props}>
+    <div className={cn('px-6 py-4 border-t border-bl-line/20 bg-bl-canvas/50', className)} {...props}>
       {children}
     </div>
   )

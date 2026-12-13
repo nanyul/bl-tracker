@@ -56,7 +56,7 @@ export function ChapterListSkeleton({ count = 10 }) {
   return (
     <div className="space-y-2">
       {Array.from({ length: count }).map((_, i) => (
-        <div key={i} className="flex items-center justify-between p-3 bg-bl-cream dark:bg-gray-800 rounded-xl border border-bl-sand/20 dark:border-gray-700">
+        <div key={i} className="flex items-center justify-between p-3 bg-bl-canvas rounded-xl border border-bl-line/20">
           <div className="flex items-center gap-3">
             <Skeleton className="h-5 w-16 rounded" />
             <Skeleton className="h-4 w-32 rounded" />
@@ -72,7 +72,7 @@ export function SearchResultsSkeleton({ count = 5 }) {
   return (
     <div className="space-y-4">
       {Array.from({ length: count }).map((_, i) => (
-        <div key={i} className="flex gap-4 p-4 bg-bl-cream dark:bg-gray-800 rounded-xl border border-bl-sand/20 dark:border-gray-700">
+        <div key={i} className="flex gap-4 p-4 bg-bl-canvas rounded-xl border border-bl-line/20">
           <Skeleton className="w-20 h-28 rounded-lg shrink-0" />
           <div className="flex-1 space-y-3">
             <Skeleton className="h-6 w-1/3" />

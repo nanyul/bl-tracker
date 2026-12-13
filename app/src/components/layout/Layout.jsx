@@ -33,14 +33,14 @@ export function Layout() {
   }, [sidebarOpen])
 
   return (
-    <div className="flex min-h-screen bg-[#EEEFE8] dark:bg-gray-950">
+    <div className="flex min-h-screen bg-bl-canvas">
       {isAuthenticated && (
         <>
           {/* Mobile sidebar overlay - CSS transition */}
           <div 
             data-open={sidebarOpen}
             className={cn(
-              "fixed inset-0 z-40 bg-black/50 lg:hidden transition-opacity duration-200",
+              "fixed inset-0 z-40 bg-bl-scrim/50 lg:hidden transition-opacity duration-200",
               sidebarOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
             )}
             onClick={() => setSidebarOpen(false)}
@@ -74,16 +74,16 @@ export function AuthLayout() {
   const isLogin = pathname.includes('/login')
   const imageSrc = isLogin ? '/auth-login.webp' : '/auth-register.webp'
   return (
-    <div className="relative isolate grid min-h-svh place-items-center bg-[#F5EFF5] px-4 py-6 dark:bg-[#16101C] sm:px-8 sm:py-8">
+    <div className="relative isolate grid min-h-svh place-items-center bg-bl-canvas px-4 py-6 sm:px-8 sm:py-8">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden motion-reduce:hidden">
         {authSparkles.map(({ symbol, ...style }, index) => (
-          <span key={index} className="auth-sparkle text-[#AE70B2] even:text-[#C980A9] dark:text-[#EABAF1] dark:even:text-[#F5BBD8]" style={style}>
+          <span key={index} className="auth-sparkle text-bl-primary-ink even:text-bl-accent" style={style}>
             {symbol}
           </span>
         ))}
       </div>
-      <div className="relative grid w-full max-w-md overflow-hidden rounded-[28px] border border-[#E9DDE9] bg-white shadow-[0_20px_65px_rgba(70,34,76,0.13)] dark:border-[#38283D] dark:bg-gray-900 lg:max-w-5xl lg:grid-cols-[44%_56%]">
-        <aside aria-hidden="true" className="relative hidden min-h-[34rem] overflow-hidden bg-[#EEE3F3] lg:block">
+      <div className="relative grid w-full max-w-md overflow-hidden rounded-[28px] border border-bl-line bg-bl-surface shadow-elevated lg:max-w-5xl lg:grid-cols-[44%_56%]">
+        <aside aria-hidden="true" className="relative hidden min-h-[34rem] overflow-hidden bg-bl-wash lg:block">
           <img
             src={imageSrc}
             alt=""
@@ -97,7 +97,7 @@ export function AuthLayout() {
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.25 }}
-            className="w-full max-w-md [&_.label]:text-gray-700 dark:[&_.label]:text-gray-300"
+            className="w-full max-w-md [&_.label]:text-bl-ink"
           >
             <Outlet />
           </motion.div>

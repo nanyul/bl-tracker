@@ -7,6 +7,7 @@ import { Card, CardHeader, CardContent } from '../components/ui/Card'
 import { Modal, ConfirmModal } from '../components/ui/Modal'
 import { userService } from '../services/api'
 import { useAuth } from '../context/AuthContext'
+import { useTheme } from '../context/ThemeContext'
 import { toast } from 'react-hot-toast'
 
 export function Settings() {
@@ -17,15 +18,11 @@ export function Settings() {
   const [loading, setLoading] = useState(false)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const [errors, setErrors] = useState({})
-  const [theme, setTheme] = useState(() => localStorage.getItem('bl_theme') || 'light')
+  const { theme, setTheme } = useTheme()
   const [settings, setSettings] = useState(null)
   const [settingsLoading, setSettingsLoading] = useState(true)
 
   useEffect(() => {
-    const root = document.documentElement
-    const isDark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
-    root.classList.toggle('dark', isDark)
-    localStorage.setItem('bl_theme', theme)
     if (settings) {
       userService.updateSettings({ theme }).catch(() => {})
     }
@@ -139,8 +136,8 @@ export function Settings() {
         animate={{ opacity: 1, y: 0 }}
         className="mb-8"
       >
-        <h1 className="font-display text-3xl font-bold text-gray-900 dark:text-gray-100">Configuración</h1>
-        <p className="text-gray-500 dark:text-gray-400 mt-1">Gestiona tu cuenta y preferencias</p>
+        <h1 className="font-display text-3xl font-bold text-bl-ink">Configuración</h1>
+        <p className="text-bl-muted mt-1">Gestiona tu cuenta y preferencias</p>
       </motion.div>
 
       <div className="flex flex-col lg:flex-row gap-8">
@@ -171,8 +168,8 @@ export function Settings() {
               >
                 <Card>
                   <CardHeader>
-                    <h2 className="font-display font-semibold text-gray-900 dark:text-gray-100">Perfil</h2>
-                    <p className="text-gray-500 text-sm mt-1">Actualiza tu información personal</p>
+                    <h2 className="font-display font-semibold text-bl-ink">Perfil</h2>
+                    <p className="text-bl-muted text-sm mt-1">Actualiza tu información personal</p>
                   </CardHeader>
                   <CardContent>
                     <form onSubmit={handleProfileSubmit} className="space-y-5">
@@ -210,8 +207,8 @@ export function Settings() {
               >
                 <Card>
                   <CardHeader>
-                    <h2 className="font-display font-semibold text-gray-900 dark:text-gray-100">Seguridad</h2>
-                    <p className="text-gray-500 text-sm mt-1">Cambia tu contraseña</p>
+                    <h2 className="font-display font-semibold text-bl-ink">Seguridad</h2>
+                    <p className="text-bl-muted text-sm mt-1">Cambia tu contraseña</p>
                   </CardHeader>
                   <CardContent>
                     <form onSubmit={handlePasswordSubmit} className="space-y-5">
@@ -262,32 +259,32 @@ export function Settings() {
               >
                 <Card>
                   <CardHeader>
-                    <h2 className="font-display font-semibold text-gray-900 dark:text-gray-100">Notificaciones</h2>
-                    <p className="text-gray-500 text-sm mt-1">Configura cómo quieres recibir avisos</p>
+                    <h2 className="font-display font-semibold text-bl-ink">Notificaciones</h2>
+                    <p className="text-bl-muted text-sm mt-1">Configura cómo quieres recibir avisos</p>
                   </CardHeader>
                   <CardContent className="space-y-4">
-                    {settingsLoading ? <p className="text-sm text-gray-400">Cargando...</p> : (
+                    {settingsLoading ? <p className="text-sm text-bl-muted">Cargando...</p> : (
                       <>
                         <label className="flex items-center justify-between cursor-pointer">
                           <div>
-                            <p className="font-medium text-gray-900 dark:text-gray-100">Capítulos nuevos</p>
-                            <p className="text-sm text-gray-500">Recibir notificación cuando salga un capítulo de mis obras</p>
+                            <p className="font-medium text-bl-ink">Capítulos nuevos</p>
+                            <p className="text-sm text-bl-muted">Recibir notificación cuando salga un capítulo de mis obras</p>
                           </div>
-                          <input type="checkbox" checked={!!settings?.notifications_new_chapters} onChange={e => handleToggleSetting('notifications_new_chapters', e.target.checked)} className="w-5 h-5 rounded border-gray-300 text-[#8FBC93] focus:ring-[#8FBC93]" />
+                          <input type="checkbox" checked={!!settings?.notifications_new_chapters} onChange={e => handleToggleSetting('notifications_new_chapters', e.target.checked)} className="w-5 h-5 rounded border-bl-line text-bl-primary-ink focus:ring-bl-primary" />
                         </label>
                         <label className="flex items-center justify-between cursor-pointer">
                           <div>
-                            <p className="font-medium text-gray-900 dark:text-gray-100">Actualizaciones semanales</p>
-                            <p className="text-sm text-gray-500">Resumen semanal de tu biblioteca</p>
+                            <p className="font-medium text-bl-ink">Actualizaciones semanales</p>
+                            <p className="text-sm text-bl-muted">Resumen semanal de tu biblioteca</p>
                           </div>
-                          <input type="checkbox" checked={!!settings?.notifications_weekly} onChange={e => handleToggleSetting('notifications_weekly', e.target.checked)} className="w-5 h-5 rounded border-gray-300 text-[#8FBC93] focus:ring-[#8FBC93]" />
+                          <input type="checkbox" checked={!!settings?.notifications_weekly} onChange={e => handleToggleSetting('notifications_weekly', e.target.checked)} className="w-5 h-5 rounded border-bl-line text-bl-primary-ink focus:ring-bl-primary" />
                         </label>
                         <label className="flex items-center justify-between cursor-pointer">
                           <div>
-                            <p className="font-medium text-gray-900 dark:text-gray-100">Recomendaciones</p>
-                            <p className="text-sm text-gray-500">Sugerencias basadas en tu biblioteca</p>
+                            <p className="font-medium text-bl-ink">Recomendaciones</p>
+                            <p className="text-sm text-bl-muted">Sugerencias basadas en tu biblioteca</p>
                           </div>
-                          <input type="checkbox" checked={!!settings?.notifications_recommendations} onChange={e => handleToggleSetting('notifications_recommendations', e.target.checked)} className="w-5 h-5 rounded border-gray-300 text-[#8FBC93] focus:ring-[#8FBC93]" />
+                          <input type="checkbox" checked={!!settings?.notifications_recommendations} onChange={e => handleToggleSetting('notifications_recommendations', e.target.checked)} className="w-5 h-5 rounded border-bl-line text-bl-primary-ink focus:ring-bl-primary" />
                         </label>
                       </>
                     )}
@@ -296,22 +293,22 @@ export function Settings() {
 
                 <Card className="mt-6">
                   <CardHeader>
-                    <h2 className="font-display font-semibold text-gray-900 dark:text-gray-100">Apariencia</h2>
-                    <p className="text-gray-500 text-sm mt-1">Personaliza la vista</p>
+                    <h2 className="font-display font-semibold text-bl-ink">Apariencia</h2>
+                    <p className="text-bl-muted text-sm mt-1">Personaliza la vista</p>
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <div>
-                      <p className="font-medium text-gray-900 dark:text-gray-100 mb-3">Tema</p>
+                      <p className="font-medium text-bl-ink mb-3">Tema</p>
                       <div className="grid grid-cols-3 gap-2">
-                        <Button variant={theme === 'light' ? 'primary' : 'outline'} className="flex-col gap-1 px-2" onClick={() => setTheme('light')}>
+                        <Button aria-pressed={theme === 'light'} variant={theme === 'light' ? 'primary' : 'outline'} className="flex-col gap-1 px-2" onClick={() => setTheme('light')}>
                           <Sun className="w-4 h-4" />
                           <span className="text-xs">Claro</span>
                         </Button>
-                        <Button variant={theme === 'dark' ? 'primary' : 'outline'} className="flex-col gap-1 px-2" onClick={() => setTheme('dark')}>
+                        <Button aria-pressed={theme === 'dark'} variant={theme === 'dark' ? 'primary' : 'outline'} className="flex-col gap-1 px-2" onClick={() => setTheme('dark')}>
                           <Moon className="w-4 h-4" />
                           <span className="text-xs">Oscuro</span>
                         </Button>
-                        <Button variant={theme === 'system' ? 'primary' : 'outline'} className="flex-col gap-1 px-2" onClick={() => setTheme('system')}>
+                        <Button aria-pressed={theme === 'system'} variant={theme === 'system' ? 'primary' : 'outline'} className="flex-col gap-1 px-2" onClick={() => setTheme('system')}>
                           <Monitor className="w-4 h-4" />
                           <span className="text-xs">Sistema</span>
                         </Button>
@@ -329,18 +326,18 @@ export function Settings() {
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -20 }}
               >
-                <Card className="border-red-200">
+                <Card className="border-[var(--abandoned-ink)]">
                   <CardHeader>
-                    <h2 className="font-display font-semibold text-red-600 flex items-center gap-2">
+                    <h2 className="font-display font-semibold text-[var(--abandoned-ink)] flex items-center gap-2">
                       <Trash2 className="w-6 h-6" />
                       Zona peligrosa
                     </h2>
-                    <p className="text-gray-500 text-sm mt-1">Acción irreversible</p>
+                    <p className="text-bl-muted text-sm mt-1">Acción irreversible</p>
                   </CardHeader>
                   <CardContent className="space-y-6">
-                    <div className="p-4 bg-red-50 dark:bg-red-900/20 rounded-xl border border-red-100 dark:border-red-800">
-                      <h3 className="font-medium text-red-700 dark:text-red-400 mb-2">Eliminar cuenta</h3>
-                      <p className="text-red-600 dark:text-red-300 text-sm mb-4">
+                    <div className="p-4 bg-[var(--abandoned-bg)] rounded-xl border border-[var(--abandoned-ink)]">
+                      <h3 className="font-medium text-[var(--abandoned-ink)] mb-2">Eliminar cuenta</h3>
+                      <p className="text-[var(--abandoned-ink)] text-sm mb-4">
                         Esta acción eliminará permanentemente tu cuenta, biblioteca, progreso y todos tus datos. No se puede deshacer.
                       </p>
                       <Button 

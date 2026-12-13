@@ -50,14 +50,14 @@ export function Register() {
     <div className="flex flex-col h-full justify-center">
       <div className="text-center mb-6">
         <img src="/favicon-bltracker.png" alt="" width="56" height="56" className="mx-auto mb-3 block" />
-        <h1 className="mb-2 font-display text-3xl font-bold text-gray-900 dark:text-gray-100">
+        <h1 className="mb-2 font-display text-3xl font-bold text-bl-ink">
           Crear cuenta
         </h1>
-        <p className="text-sm text-gray-600 dark:text-gray-400">Únete a BL Tracker</p>
+        <p className="text-sm text-bl-muted">Únete a BL Tracker</p>
       </div>
 
       {error && (
-        <div className="mb-6 p-4 rounded-2xl bg-red-50 border border-red-100 flex items-start gap-3 text-red-600">
+        <div className="mb-6 p-4 rounded-2xl bg-[var(--abandoned-bg)] border border-[var(--abandoned-ink)] flex items-start gap-3 text-[var(--abandoned-ink)]">
           <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
           <p className="text-sm">{error}</p>
         </div>
@@ -66,7 +66,7 @@ export function Register() {
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
         <div>
           <label htmlFor="name" className="label">
-            <User className="w-4 h-4 inline mr-2 text-gray-400" />
+            <User className="w-4 h-4 inline mr-2 text-bl-muted" />
             Nombre
           </label>
           <input
@@ -83,7 +83,7 @@ export function Register() {
 
         <div>
           <label htmlFor="email" className="label">
-            <Mail className="w-4 h-4 inline mr-2 text-gray-400" />
+            <Mail className="w-4 h-4 inline mr-2 text-bl-muted" />
             Correo electrónico
           </label>
           <input
@@ -115,7 +115,7 @@ export function Register() {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-bl-muted hover:text-bl-muted focus:outline-none"
                 tabIndex={-1}
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -139,7 +139,7 @@ export function Register() {
               <button
                 type="button"
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-bl-muted hover:text-bl-muted focus:outline-none"
                 tabIndex={-1}
               >
                 {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -158,9 +158,9 @@ export function Register() {
           Crear cuenta
         </Button>
 
-        <p className="text-center text-sm text-bl-textLight mt-6">
+        <p className="text-center text-sm text-bl-muted mt-6">
           ¿Ya tienes cuenta?{' '}
-          <Link to="/login" className="font-semibold text-bl-pink hover:text-bl-pinkDark transition-colors">
+          <Link to="/login" className="font-semibold text-bl-accent hover:text-[var(--favorite-ink)] transition-colors">
             Inicia sesión
           </Link>
         </p>

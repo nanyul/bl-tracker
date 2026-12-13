@@ -15,8 +15,8 @@ export function ProtectedRoute({ children }) {
           animate={{ scale: 1 }}
           className="flex flex-col items-center gap-4"
         >
-          <Loader2 className="w-10 h-10 text-bl-sage animate-spin" />
-          <p className="text-bl-sand">Cargando...</p>
+          <Loader2 className="w-10 h-10 text-bl-primary-ink animate-spin" />
+          <p className="text-bl-muted">Cargando...</p>
         </motion.div>
       </div>
     )
@@ -35,7 +35,7 @@ export function GuestRoute({ children }) {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="w-10 h-10 text-bl-sage animate-spin" />
+        <Loader2 className="w-10 h-10 text-bl-primary-ink animate-spin" />
       </div>
     )
   }

@@ -66,21 +66,21 @@ export function ChapterReader({ chapter, onClose, onPrevious, onNext, onMarkAsRe
   }, [chapter, attempt, useAlternative, isLectorMangas, isRaventard])
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-black text-white">
-      <header className="flex shrink-0 items-center justify-between border-b border-white/10 bg-black/80 px-4 py-3">
+    <div className="fixed inset-0 z-50 flex flex-col bg-bl-canvas text-bl-ink">
+      <header className="flex shrink-0 items-center justify-between border-b border-bl-line bg-bl-raised px-4 py-3">
         <div>
-          <p className="text-xs uppercase tracking-wide text-white/60">{sourceName}</p>
+          <p className="text-xs uppercase tracking-wide text-bl-muted">{sourceName}</p>
           <h2 className="font-display text-lg font-semibold">Capítulo {chapter.chapter_number}</h2>
         </div>
-        <button onClick={onClose} className="rounded-xl p-2 text-white/70 hover:bg-white/10 hover:text-white" aria-label="Cerrar lector">
+        <button onClick={onClose} className="rounded-xl p-2 text-bl-muted hover:bg-bl-wash hover:text-bl-ink" aria-label="Cerrar lector">
           <X className="h-5 w-5" />
         </button>
       </header>
 
       <main className="flex-1 overflow-y-auto">
-        {loading && <div className="flex min-h-64 items-center justify-center gap-3 text-white/70"><Loader2 className="h-6 w-6 animate-spin" />Cargando páginas...</div>}
-        {!loading && error && <div className="mx-auto flex max-w-md flex-col items-center gap-3 py-20 text-center text-white/75"><AlertCircle className="h-10 w-10 text-bl-rose" /><p>{error}</p></div>}
-        {!loading && !error && pages.length === 0 && <div className="py-20 text-center text-white/70">Este capítulo no tiene páginas disponibles.</div>}
+        {loading && <div className="flex min-h-64 items-center justify-center gap-3 text-bl-muted"><Loader2 className="h-6 w-6 animate-spin" />Cargando páginas...</div>}
+        {!loading && error && <div className="mx-auto flex max-w-md flex-col items-center gap-3 py-20 text-center text-bl-muted"><AlertCircle className="h-10 w-10 text-bl-primary-ink" /><p>{error}</p></div>}
+        {!loading && !error && pages.length === 0 && <div className="py-20 text-center text-bl-muted">Este capítulo no tiene páginas disponibles.</div>}
         {!loading && !error && pages.length > 0 && (
           <div className="mx-auto w-full max-w-3xl">
             {failedPages.size > 0 && (
@@ -111,18 +111,18 @@ export function ChapterReader({ chapter, onClose, onPrevious, onNext, onMarkAsRe
         )}
       </main>
 
-      <footer className="flex shrink-0 flex-wrap items-center justify-center gap-3 border-t border-white/10 bg-black/80 px-4 py-3">
+      <footer className="flex shrink-0 flex-wrap items-center justify-center gap-3 border-t border-bl-line bg-bl-raised px-4 py-3">
         {showAlternative && !useAlternative && (
           <Button variant="ghost" onClick={() => setUseAlternative(true)}>Cargar desde MangaOni</Button>
         )}
         {useAlternative && <Button variant="ghost" asChild>
-          <a href={MERCENARIO_CHAPTER_280} target="_blank" rel="noreferrer" className="text-white">Abrir en MangaOni</a>
+          <a href={MERCENARIO_CHAPTER_280} target="_blank" rel="noreferrer" className="text-bl-ink">Abrir en MangaOni</a>
         </Button>}
         {chapter.external_url && <Button variant="ghost" asChild>
-          <a href={chapter.external_url} target="_blank" rel="noreferrer" className="text-white">Abrir en {isRaventard ? 'Raventard' : sourceName}</a>
+          <a href={chapter.external_url} target="_blank" rel="noreferrer" className="text-bl-ink">Abrir en {isRaventard ? 'Raventard' : sourceName}</a>
         </Button>}
-        <Button variant="ghost" onClick={onPrevious} disabled={!onPrevious} className="text-white hover:bg-white/10 hover:text-white"><ChevronLeft className="h-4 w-4" />Anterior</Button>
-        <Button variant="ghost" onClick={onNext} disabled={!onNext} className="text-white hover:bg-white/10 hover:text-white">Siguiente<ChevronRight className="h-4 w-4" /></Button>
+        <Button variant="ghost" onClick={onPrevious} disabled={!onPrevious} className="text-bl-ink hover:bg-bl-wash hover:text-bl-ink"><ChevronLeft className="h-4 w-4" />Anterior</Button>
+        <Button variant="ghost" onClick={onNext} disabled={!onNext} className="text-bl-ink hover:bg-bl-wash hover:text-bl-ink">Siguiente<ChevronRight className="h-4 w-4" /></Button>
       </footer>
     </div>
   )

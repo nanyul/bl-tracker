@@ -138,26 +138,26 @@ export function Search() {
       >
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
           <div>
-            <h1 className="font-display text-2xl font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2">
-              <SearchIcon className="w-6 h-6 text-[#8FBC93]" />
+            <h1 className="font-display text-2xl font-bold text-bl-ink flex items-center gap-2">
+              <SearchIcon className="w-6 h-6 text-bl-primary-ink" />
               Búsqueda de manhwas
             </h1>
-            <p className="text-gray-400 dark:text-gray-500 text-sm mt-0.5">Encuentra tu próximo manga o manhwa favorito</p>
+            <p className="text-bl-muted text-sm mt-0.5">Encuentra tu próximo manga o manhwa favorito</p>
           </div>
-          {source === 'anilist' && <Button variant="outline" size="sm" onClick={() => setShowFilters(!showFilters)} className="rounded-xl bg-white dark:bg-gray-800 border-gray-100 dark:border-gray-700">
+          {source === 'anilist' && <Button variant="outline" size="sm" onClick={() => setShowFilters(!showFilters)} className="rounded-xl bg-bl-surface border-bl-line">
             <Filter className="w-4 h-4 mr-2" />
             Filtros
           </Button>}
         </div>
 
         <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-          <span id="search-source-label" className="text-sm font-semibold text-gray-600 dark:text-gray-300">
+          <span id="search-source-label" className="text-sm font-semibold text-bl-muted">
             Fuente
           </span>
           <div
             role="group"
             aria-labelledby="search-source-label"
-            className="inline-flex max-w-full flex-wrap gap-1 rounded-2xl border border-[#DDE2D8] bg-white/80 p-1 shadow-sm dark:border-gray-700 dark:bg-gray-900"
+            className="inline-flex max-w-full flex-wrap gap-1 rounded-2xl border border-bl-line bg-bl-surface/80 p-1 shadow-sm"
           >
             {searchSources.map(({ value, label }) => (
               <button
@@ -165,10 +165,10 @@ export function Search() {
                 type="button"
                 aria-pressed={source === value}
                 className={cn(
-                  'min-h-10 rounded-xl px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#54805C] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-900',
+                  'min-h-10 rounded-xl px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bl-primary focus-visible:ring-offset-2 ',
                   source === value
-                    ? 'bg-[#DCEBDC] text-[#24452D] dark:bg-[#294831] dark:text-[#E0F1E1]'
-                    : 'text-gray-600 hover:bg-[#F0F4EE] hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white',
+                    ? 'bg-bl-wash text-bl-primary-ink  '
+                    : 'text-bl-muted hover:bg-bl-wash hover:text-bl-ink   ',
                 )}
                 onClick={() => {
                   if (value === source) return
@@ -213,7 +213,7 @@ export function Search() {
         />
       )}
 
-      {notice && <p role="status" className="mb-4 text-sm text-bl-sand">{notice}</p>}
+      {notice && <p role="status" className="mb-4 text-sm text-bl-muted">{notice}</p>}
       {source === 'zonatmo' && notice && query && (
         <Button variant="outline" size="sm" asChild>
           <a href={`https://zonatmo.org/biblioteca?filter_by=title&title=${encodeURIComponent(query)}`} target="_blank" rel="noreferrer">
@@ -257,17 +257,17 @@ export function Search() {
                 transition={{ delay: index * 0.1 }}
                 className="card p-6 text-center hover:shadow-elevated transition-shadow"
               >
-                <div className="w-14 h-14 rounded-2xl bg-bl-sage/10 flex items-center justify-center mx-auto mb-4">
-                  <item.icon className="w-7 h-7 text-bl-sage" />
+                <div className="w-14 h-14 rounded-2xl bg-bl-action/10 flex items-center justify-center mx-auto mb-4">
+                  <item.icon className="w-7 h-7 text-bl-primary-ink" />
                 </div>
-                <h3 className="font-display font-semibold text-gray-900 mb-2">{item.title}</h3>
-                <p className="text-bl-sand text-sm">{item.desc}</p>
+                <h3 className="font-display font-semibold text-bl-ink mb-2">{item.title}</h3>
+                <p className="text-bl-muted text-sm">{item.desc}</p>
               </motion.div>
             ))}
           </div>
 
-          <div className="card p-6 bg-gradient-to-r from-bl-sage/10 to-bl-rose/10 rounded-2xl">
-            <h3 className="font-display text-xl font-semibold text-gray-900 mb-3 text-center">
+          <div className="card p-6 bg-gradient-to-r from-bl-action/10 to-bl-action/10 rounded-2xl">
+            <h3 className="font-display text-xl font-semibold text-bl-ink mb-3 text-center">
               Búsquedas populares
             </h3>
             <div className="flex flex-wrap justify-center gap-2">
@@ -281,7 +281,7 @@ export function Search() {
                   variant="ghost"
                   size="sm"
                   onClick={() => handleSearchSubmit(term)}
-                  className="bg-white/50 hover:bg-white"
+                  className="bg-bl-surface/50 hover:bg-bl-wash"
                 >
                   {term}
                 </Button>

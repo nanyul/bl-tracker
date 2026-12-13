@@ -1,18 +1,11 @@
-import { cn } from '../../utils/helpers'
-import { getStatusColor, getStatusLabel } from '../../utils/helpers'
+import { cn, getStatusLabel } from '../../utils/helpers'
 
 export function Badge({ className, children, variant = 'default', ...props }) {
   const variants = {
-    default: 'bg-bl-sand/20 text-bl-sandDark',
-    reading: 'badge-reading',
-    pending: 'badge-pending',
-    completed: 'badge-completed',
-    paused: 'badge-paused',
-    dropped: 'badge-dropped',
-    reReading: 'badge-re-reading',
-    rose: 'bg-bl-rose/10 text-bl-roseDark',
-    sage: 'bg-bl-sage/10 text-bl-sageDark',
-    butter: 'bg-[#EEEFE8] text-[#8A7A6A] border border-[#C9B297]/20',
+    default: 'bg-bl-wash text-bl-primary-ink',
+    rose: 'bg-bl-action/10 text-bl-primary-ink',
+    sage: 'bg-bl-action/10 text-bl-primary-ink',
+    butter: 'bg-bl-canvas text-bl-muted border border-bl-line/20',
   }
 
   return (
@@ -26,9 +19,9 @@ export function StatusBadge({ status, className, ...props }) {
   const safeStatus = status || 'PENDIENTE'
 
   return (
-    <Badge variant={safeStatus.toLowerCase()} className={className} {...props}>
+    <span data-reading-state={safeStatus} className={cn('badge state-tone', className)} {...props}>
       {getStatusLabel(safeStatus)}
-    </Badge>
+    </span>
   )
 }
 

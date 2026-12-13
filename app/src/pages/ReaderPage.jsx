@@ -193,21 +193,21 @@ export function ReaderPage() {
 
   if (loadingChapters) {
     return (
-      <div className="min-h-screen bg-bl-cream dark:bg-gray-950 flex items-center justify-center">
-        <Loader2 className="w-12 h-12 animate-spin text-bl-sage" />
+      <div className="min-h-screen bg-bl-canvas flex items-center justify-center">
+        <Loader2 className="w-12 h-12 animate-spin text-bl-primary-ink" />
       </div>
     )
   }
 
   if (!currentChapter) {
     return (
-      <div className="min-h-screen bg-bl-cream dark:bg-gray-950 flex items-center justify-center">
+      <div className="min-h-screen bg-bl-canvas flex items-center justify-center">
         <div className="text-center">
-          <AlertCircle className="w-16 h-16 mx-auto text-bl-rose/50 mb-4" />
-          <h2 className="text-2xl font-display font-bold text-gray-900 dark:text-gray-100 mb-2">
+          <AlertCircle className="w-16 h-16 mx-auto text-bl-primary-ink/50 mb-4" />
+          <h2 className="text-2xl font-display font-bold text-bl-ink mb-2">
             Capítulo no encontrado
           </h2>
-          <p className="text-bl-sand dark:text-gray-400">
+          <p className="text-bl-muted">
             Este capítulo no existe en la obra seleccionada
           </p>
         </div>
@@ -220,12 +220,12 @@ export function ReaderPage() {
   const useDataSaver = false // Could be a setting
 
   return (
-    <div className="min-h-screen bg-black">
+    <div className="min-h-screen bg-bl-canvas">
       {/* Reader Header */}
       <motion.div
         initial={{ y: -100 }}
         animate={{ y: 0 }}
-        className="fixed top-0 left-0 right-0 z-40 bg-gradient-to-b from-black/80 to-transparent px-4 py-4 transition-opacity duration-300"
+        className="fixed top-0 left-0 right-0 z-40 bg-gradient-to-b from-bl-scrim/80 to-transparent px-4 py-4 transition-opacity duration-300"
       >
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -233,10 +233,10 @@ export function ReaderPage() {
               <ChevronLeft className="w-5 h-5" />
             </Button>
             <div>
-              <p className="text-white font-medium truncate max-w-xs">
+              <p className="text-bl-ink font-medium truncate max-w-xs">
                 {currentChapter.manhwa?.title || currentChapter.title || 'Cargando...'}
               </p>
-              <p className="text-xs text-white/70">
+              <p className="text-xs text-bl-muted">
                 Cap. {currentChapter.chapter_number} {currentChapter.title ? `· ${currentChapter.title}` : ''}
               </p>
             </div>
@@ -247,7 +247,7 @@ export function ReaderPage() {
               variant="ghost"
               size="sm"
               onClick={toggleMode}
-              className={cn(mode === 'vertical' && 'bg-white/20')}
+              className={cn(mode === 'vertical' && 'bg-bl-wash')}
             >
               <RotateCcw className="w-5 h-5" />
             </Button>
@@ -269,10 +269,10 @@ export function ReaderPage() {
         </div>
 
         {/* Progress indicator */}
-        <div className="mt-2 h-1 bg-white/20 rounded-full overflow-hidden">
+        <div className="mt-2 h-1 bg-bl-wash rounded-full overflow-hidden">
           <motion.div
             animate={{ width: `${((currentIndex + 1) / chapters.length) * 100}%` }}
-            className="h-full bg-bl-rose transition-all duration-300"
+            className="h-full bg-bl-action transition-all duration-300"
           />
         </div>
       </motion.div>
@@ -284,18 +284,18 @@ export function ReaderPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center"
+            className="fixed inset-0 z-50 bg-bl-scrim/95 flex items-center justify-center"
             onClick={() => setShowChapterList(false)}
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-gray-900 rounded-2xl max-w-md w-full mx-4 max-h-[80vh] overflow-hidden"
+              className="bg-bl-canvas rounded-2xl max-w-md w-full mx-4 max-h-[80vh] overflow-hidden"
               onClick={e => e.stopPropagation()}
             >
-              <div className="p-4 border-b border-gray-700 flex items-center justify-between">
-                <h3 className="font-display font-semibold text-white">Capítulos</h3>
+              <div className="p-4 border-b border-bl-line flex items-center justify-between">
+                <h3 className="font-display font-semibold text-bl-ink">Capítulos</h3>
                 <Button variant="ghost" size="sm" onClick={() => setShowChapterList(false)}>
                   <ChevronDown className="w-5 h-5" />
                 </Button>
@@ -310,7 +310,7 @@ export function ReaderPage() {
                   >
                     <div className="flex items-center justify-between w-full">
                       <span>Cap. {ch.chapter_number}</span>
-                      {ch.title && <span className="text-xs text-gray-400">{ch.title}</span>}
+                      {ch.title && <span className="text-xs text-bl-muted">{ch.title}</span>}
                     </div>
                   </Button>
                 ))}
@@ -351,7 +351,7 @@ export function ReaderPage() {
                     ref={chapterEndRef}
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="text-center py-8 text-white/70"
+                    className="text-center py-8 text-bl-muted"
                   >
                     <p>Fin del capítulo</p>
                     <div className="flex gap-2 justify-center mt-4">
@@ -405,7 +405,7 @@ export function ReaderPage() {
               <Button
                 variant="ghost"
                 size="lg"
-                className="fixed left-4 top-1/2 -translate-y-1/2 z-30 bg-white/10 hover:bg-white/20 text-white"
+                className="fixed left-4 top-1/2 -translate-y-1/2 z-30 bg-bl-surface hover:bg-bl-wash text-bl-ink"
                 onClick={prevChapter}
               >
                 <ChevronLeft className="w-8 h-8" />
@@ -415,7 +415,7 @@ export function ReaderPage() {
               <Button
                 variant="ghost"
                 size="lg"
-                className="fixed right-4 top-1/2 -translate-y-1/2 z-30 bg-white/10 hover:bg-white/20 text-white"
+                className="fixed right-4 top-1/2 -translate-y-1/2 z-30 bg-bl-surface hover:bg-bl-wash text-bl-ink"
                 onClick={nextChapter}
               >
                 <ChevronRight className="w-8 h-8" />
@@ -426,16 +426,16 @@ export function ReaderPage() {
 
         {/* Loading / Error */}
         {loading && (
-          <div className="fixed inset-0 z-20 bg-black/50 flex items-center justify-center">
-            <Loader2 className="w-12 h-12 animate-spin text-bl-rose" />
+          <div className="fixed inset-0 z-20 bg-bl-scrim/50 flex items-center justify-center">
+            <Loader2 className="w-12 h-12 animate-spin text-bl-primary-ink" />
           </div>
         )}
         {error && (
-          <div className="fixed inset-0 z-20 bg-black/50 flex items-center justify-center">
+          <div className="fixed inset-0 z-20 bg-bl-scrim/50 flex items-center justify-center">
             <Card className="max-w-md mx-4 text-center p-8">
-              <AlertCircle className="w-12 h-12 mx-auto text-bl-rose mb-4" />
-              <h3 className="font-display text-xl font-semibold text-white mb-2">Error al cargar</h3>
-              <p className="text-gray-400 mb-6">{error}</p>
+              <AlertCircle className="w-12 h-12 mx-auto text-bl-primary-ink mb-4" />
+              <h3 className="font-display text-xl font-semibold text-bl-ink mb-2">Error al cargar</h3>
+              <p className="text-bl-muted mb-6">{error}</p>
               <Button variant="primary" onClick={() => window.location.reload()}>
                 Reintentar
               </Button>
@@ -447,17 +447,17 @@ export function ReaderPage() {
         <motion.div
           initial={{ y: 100 }}
           animate={{ y: 0 }}
-          className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2 bg-black/60 backdrop-blur-sm rounded-full px-4 py-2"
+          className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2 bg-bl-raised/95 border border-bl-line backdrop-blur-sm rounded-full px-4 py-2"
         >
           <Button variant="ghost" size="sm" onClick={() => setZoom(-0.25)} aria-label="Alejar">
-            <ZoomOut className="w-5 h-5 text-white" />
+            <ZoomOut className="w-5 h-5 text-bl-ink" />
           </Button>
-          <span className="text-white px-3 font-mono text-sm">{Math.round(zoom * 100)}%</span>
+          <span className="text-bl-ink px-3 font-mono text-sm">{Math.round(zoom * 100)}%</span>
           <Button variant="ghost" size="sm" onClick={resetZoom} aria-label="Restablecer zoom">
-            <RotateCcw className="w-5 h-5 text-white" />
+            <RotateCcw className="w-5 h-5 text-bl-ink" />
           </Button>
           <Button variant="ghost" size="sm" onClick={() => setZoom(0.25)} aria-label="Acercar">
-            <ZoomIn className="w-5 h-5 text-white" />
+            <ZoomIn className="w-5 h-5 text-bl-ink" />
           </Button>
         </motion.div>
 
@@ -466,7 +466,7 @@ export function ReaderPage() {
           <motion.div
             initial={{ y: 100 }}
             animate={{ y: 0 }}
-            className="fixed bottom-20 left-1/2 -translate-x-1/2 z-40 flex items-center gap-4 bg-black/60 backdrop-blur-sm rounded-full px-6 py-3"
+            className="fixed bottom-20 left-1/2 -translate-x-1/2 z-40 flex items-center gap-4 bg-bl-raised/95 border border-bl-line backdrop-blur-sm rounded-full px-6 py-3"
           >
             {hasPrev && (
               <Button variant="outline" onClick={prevChapter} className="gap-2">
@@ -474,7 +474,7 @@ export function ReaderPage() {
                 Anterior
               </Button>
             )}
-            <span className="text-white px-4 text-center min-w-[120px]">
+            <span className="text-bl-ink px-4 text-center min-w-[120px]">
               Cap. {currentChapter.chapter_number} / {chapters.length}
             </span>
             {hasNext && (

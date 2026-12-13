@@ -20,7 +20,7 @@ const Register = lazy(() => import('./pages/Register').then(m => ({ default: m.R
 const ReaderPage = lazy(() => import('./pages/ReaderPage').then(m => ({ default: m.ReaderPage })))
 
 function PageLoader() {
-  return <div className="min-h-[60vh] flex items-center justify-center"><Loader2 className="w-8 h-8 animate-spin text-bl-sage" /></div>
+  return <div className="min-h-[60vh] flex items-center justify-center"><Loader2 className="w-8 h-8 animate-spin text-bl-primary-ink" /></div>
 }
 
 function App() {
@@ -33,22 +33,23 @@ function App() {
         toastOptions={{
           duration: 4000,
           style: {
-            background: '#EEEFE8',
-            color: '#4A4A4A',
+            background: 'rgb(var(--bl-raised))',
+            color: 'rgb(var(--bl-ink))',
+            border: '1px solid rgb(var(--bl-line))',
             borderRadius: '1rem',
             padding: '1rem',
-            boxShadow: '0 10px 40px -10px rgba(0, 0, 0, 0.1)',
+            boxShadow: '0 4px 16px rgb(var(--bl-scrim) / 0.12)',
           },
           success: {
             iconTheme: {
-              primary: '#8FBC93',
-              secondary: '#EEEFE8',
+              primary: 'var(--completed-ink)',
+              secondary: 'var(--completed-bg)',
             },
           },
           error: {
             iconTheme: {
-              primary: '#E9ACBB',
-              secondary: '#EEEFE8',
+              primary: 'var(--abandoned-ink)',
+              secondary: 'var(--abandoned-bg)',
             },
           },
         }}

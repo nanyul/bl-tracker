@@ -110,8 +110,8 @@ export function WorkLinkAdd({ source }) {
 
   return (
     <section className="card mb-5 p-4 sm:p-5" aria-labelledby="work-link-heading">
-      <h2 id="work-link-heading" className="mb-3 flex items-center gap-2 font-display font-semibold text-gray-900 dark:text-gray-100">
-        <Link2 aria-hidden="true" className="size-4 text-[#54805C] dark:text-[#9BC6A2]" />
+      <h2 id="work-link-heading" className="mb-3 flex items-center gap-2 font-display font-semibold text-bl-ink">
+        <Link2 aria-hidden="true" className="size-4 text-bl-primary-ink" />
         Añadir desde un enlace de {provider.label}
       </h2>
       <form onSubmit={previewWork} className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -147,23 +147,23 @@ export function WorkLinkAdd({ source }) {
           Vista previa
         </Button>
       </form>
-      {error && <p role="alert" className="mt-3 text-sm text-red-700 dark:text-red-300">{error}</p>}
+      {error && <p role="alert" className="mt-3 text-sm text-[var(--abandoned-ink)]">{error}</p>}
       {work && (
-        <div className="mt-4 flex items-start gap-4 border-t border-gray-100 pt-4 dark:border-gray-700">
+        <div className="mt-4 flex items-start gap-4 border-t border-bl-line pt-4">
           {work.cover_image ? (
             <img src={work.cover_image} alt="" className="h-24 w-16 shrink-0 rounded-lg object-cover" />
           ) : (
-            <div className="grid h-24 w-16 shrink-0 place-items-center rounded-lg bg-bl-cream text-bl-sand dark:bg-gray-700">
+            <div className="grid h-24 w-16 shrink-0 place-items-center rounded-lg bg-bl-canvas text-bl-muted">
               <BookOpen aria-hidden="true" className="size-6" />
             </div>
           )}
           <div className="min-w-0">
-            <h3 className="font-semibold text-gray-900 dark:text-gray-100">{manualTitle ?? work.title}</h3>
+            <h3 className="font-semibold text-bl-ink">{manualTitle ?? work.title}</h3>
             {work.source_unavailable && (
-              <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">Puedes guardar el enlace. La portada y los capítulos dependen de ZonaTMO.</p>
+              <p className="mt-1 text-sm text-bl-muted">Puedes guardar el enlace. La portada y los capítulos dependen de ZonaTMO.</p>
             )}
             {!work.source_unavailable && (work.external_chapters?.length ?? work.chapters) != null && (
-              <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">{work.external_chapters?.length ?? work.chapters} capítulos</p>
+              <p className="mt-1 text-sm text-bl-muted">{work.external_chapters?.length ?? work.chapters} capítulos</p>
             )}
             <Button type="button" size="sm" isLoading={saving} disabled={loading || manualTitle?.trim() === ''} onClick={saveWork} className="mt-3">
               Guardar en biblioteca

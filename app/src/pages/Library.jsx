@@ -184,8 +184,8 @@ export function Library() {
       >
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
           <div>
-            <h1 className="font-display text-2xl font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2"><BookOpen className="w-6 h-6 text-[#C9B297]" /> Mi biblioteca</h1>
-            <p className="text-gray-400 dark:text-gray-500 text-sm mt-0.5">
+            <h1 className="font-display text-2xl font-bold text-bl-ink flex items-center gap-2"><BookOpen className="w-6 h-6 text-bl-secondary" /> Mi biblioteca</h1>
+            <p className="text-bl-muted text-sm mt-0.5">
               {stats.total} obra{stats.total !== 1 ? 's' : ''} en total
             </p>
           </div>
@@ -194,7 +194,7 @@ export function Library() {
               <Filter className="w-4 h-4 mr-2" />
               Filtros
             </Button>
-            <div className="flex items-center gap-1 bg-bl-sand/10 rounded-xl p-1">
+            <div className="flex items-center gap-1 bg-bl-secondary/10 rounded-xl p-1">
               <Button 
                 variant={layout === 'grid' ? 'primary' : 'ghost'} 
                 size="sm" 
@@ -234,7 +234,7 @@ export function Library() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
-        className="mb-6 flex flex-wrap gap-1.5 bg-white dark:bg-gray-800 p-1.5 rounded-2xl border border-gray-100 dark:border-gray-700 w-fit"
+        className="mb-6 flex flex-wrap gap-1.5 bg-bl-surface p-1.5 rounded-2xl border border-bl-line w-fit"
       >
         {['', ...STATUSES].map(status => {
           const label = status ? getStatusLabel(status) : 'Todos'
@@ -243,9 +243,11 @@ export function Library() {
             <button
               key={status || 'todos'}
               onClick={() => handleStatusFilter(status)}
+              aria-pressed={active}
+              data-reading-state={status || undefined}
               className={cn(
                 'px-3 py-1.5 rounded-xl text-[12px] font-medium transition-all',
-                active ? 'bg-[#C9B297] text-white shadow-sm dark:bg-[#8FBC93]' : 'text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'
+                status ? 'state-filter' : active ? 'bg-bl-action text-bl-on-action' : 'text-bl-muted hover:bg-bl-wash hover:text-bl-ink'
               )}
             >
               {label}
@@ -254,7 +256,9 @@ export function Library() {
         })}
         <button
           onClick={() => setFilters(prev => ({ ...prev, favorite: !prev.favorite, page: 1 }))}
-          className={cn('px-3 py-1.5 rounded-xl text-[12px] font-medium flex items-center gap-1', filters.favorite ? 'bg-[#E9ACBB] text-white' : 'text-gray-500 hover:bg-gray-50')}
+          aria-pressed={filters.favorite}
+          data-reading-state="FAVORITO"
+          className="state-filter px-3 py-1.5 rounded-xl text-[12px] font-medium flex items-center gap-1"
         >
           <Heart className={cn('w-3.5 h-3.5', filters.favorite && 'fill-current')} /> Favoritos
         </button>
@@ -269,11 +273,11 @@ export function Library() {
             animate={{ opacity: 1, y: 0 }}
             className="text-center py-16"
           >
-            <Search className="w-16 h-16 mx-auto text-bl-sand/50 mb-4" />
-            <h3 className="font-display text-xl font-semibold text-gray-900 mb-2">
+            <Search className="w-16 h-16 mx-auto text-bl-muted/50 mb-4" />
+            <h3 className="font-display text-xl font-semibold text-bl-ink mb-2">
               {filters.search ? 'No se encontraron resultados' : 'Tu biblioteca está vacía'}
             </h3>
-            <p className="text-bl-sand mb-6">
+            <p className="text-bl-muted mb-6">
               {filters.search 
                 ? `No hay obras que coincidan con "${filters.search}"` 
                 : 'Empieza a buscar y agregar manhwas a tu biblioteca'}

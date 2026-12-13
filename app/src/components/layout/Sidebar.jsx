@@ -25,8 +25,8 @@ export function Sidebar({ isOpen, onClose }) {
 
   if (!isAuthenticated) return null
 
-  const pillActive = 'bg-[#C9B297] text-white shadow-sm dark:bg-[#8FBC93] dark:text-white'
-  const pillIdle = 'text-[#8A8A8A] dark:text-gray-400 hover:bg-white dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-100 bg-white/60 dark:bg-gray-800/60 border border-transparent'
+  const pillActive = 'bg-bl-action text-bl-on-action'
+  const pillIdle = 'text-bl-muted hover:bg-bl-wash hover:text-bl-ink'
 
   return (
     <>
@@ -34,19 +34,19 @@ export function Sidebar({ isOpen, onClose }) {
       <aside
         data-open={isOpen}
         className={cn(
-          "fixed left-0 top-0 h-screen w-64 bg-white dark:bg-gray-900 border-r border-gray-100 dark:border-gray-700 flex flex-col pt-8 pb-6 shadow-xl z-50 lg:hidden transition-transform duration-200 ease-out will-change-transform",
+          "fixed left-0 top-0 h-screen w-64 bg-bl-surface border-r border-bl-line  flex flex-col pt-8 pb-6 shadow-xl z-50 lg:hidden transition-transform duration-200 ease-out will-change-transform",
           isOpen ? "translate-x-0" : "-translate-x-full"
         )}
         aria-hidden={!isOpen}
       >
             <div className="flex items-center justify-between px-4 mb-6">
-              <Link to="/" className="flex items-center gap-2 text-xl font-display font-bold text-gray-900 dark:text-gray-100">
-                <span className="w-8 h-8 rounded-lg bg-[#E9ACBB] flex items-center justify-center text-white"><BookOpen className="w-5 h-5" /></span>
+              <Link to="/" className="flex items-center gap-2 text-xl font-display font-bold text-bl-ink">
+                <span className="w-8 h-8 rounded-lg bg-bl-action flex items-center justify-center text-white"><BookOpen className="w-5 h-5" /></span>
                 BL Tracker
               </Link>
               <button
                 onClick={onClose}
-                className="p-2 rounded-xl text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800"
+                className="p-2 rounded-xl text-bl-muted hover:bg-bl-wash"
                 aria-label="Cerrar menú"
               >
                 <X className="w-6 h-6" />
@@ -61,6 +61,7 @@ export function Sidebar({ isOpen, onClose }) {
                     key={path}
                     to={path}
                     onClick={onClose}
+                    aria-current={isActive ? 'page' : undefined}
                     className={cn(
                       'flex items-center gap-3 px-3 py-3 rounded-xl text-[15px] font-medium transition-all',
                       isActive ? pillActive : pillIdle
@@ -73,10 +74,10 @@ export function Sidebar({ isOpen, onClose }) {
               })}
             </nav>
 
-            <div className="px-4 pt-4 border-t border-gray-100 dark:border-gray-700 mt-4">
+            <div className="px-4 pt-4 border-t border-bl-line mt-4">
               <button 
                 onClick={() => { logout(); onClose(); }} 
-                className="flex items-center gap-3 text-[15px] font-medium text-gray-400 hover:text-[#E9ACBB] transition-colors w-full"
+                className="flex items-center gap-3 text-[15px] font-medium text-bl-muted hover:text-bl-primary-ink transition-colors w-full"
               >
                 <LogOut className="w-5 h-5" />
                 Cerrar sesión
@@ -85,13 +86,13 @@ export function Sidebar({ isOpen, onClose }) {
           </aside>
 
       {/* Desktop sidebar - always visible on lg+ */}
-      <aside className="hidden lg:fixed lg:left-0 lg:top-0 lg:flex lg:flex-col lg:h-screen lg:w-64 bg-white dark:bg-gray-900 border-r border-gray-100 dark:border-gray-700 lg:flex-col lg:pt-6 lg:pb-6 lg:z-40">
+      <aside className="hidden lg:fixed lg:left-0 lg:top-0 lg:flex lg:flex-col lg:h-screen lg:w-64 bg-bl-surface border-r border-bl-line lg:flex-col lg:pt-6 lg:pb-6 lg:z-40">
         <div className="px-4 mb-6">
-          <Link to="/" className="flex items-center gap-2 text-[20px] font-display font-bold text-gray-900 dark:text-gray-100">
-            <span className="w-8 h-8 rounded-lg bg-[#E9ACBB] flex items-center justify-center text-white"><BookOpen className="w-5 h-5" /></span>
+          <Link to="/" className="flex items-center gap-2 text-[20px] font-display font-bold text-bl-ink">
+            <span className="w-8 h-8 rounded-lg bg-bl-action flex items-center justify-center text-white"><BookOpen className="w-5 h-5" /></span>
             BL Tracker
           </Link>
-          <p className="text-xs text-gray-400 mt-1 leading-none px-1">Tu biblioteca de manhwas BL</p>
+          <p className="text-xs text-bl-muted mt-1 leading-none px-1">Tu biblioteca de manhwas BL</p>
         </div>
 
         <nav className="flex-1 px-3 space-y-1">
@@ -101,6 +102,7 @@ export function Sidebar({ isOpen, onClose }) {
               <Link
                 key={path}
                 to={path}
+                aria-current={isActive ? 'page' : undefined}
                 className={cn(
                   'flex items-center gap-3 px-3 py-3 rounded-xl text-[15px] font-medium transition-all',
                   isActive ? pillActive : pillIdle
@@ -113,10 +115,10 @@ export function Sidebar({ isOpen, onClose }) {
           })}
         </nav>
 
-        <div className="px-4 pt-4 border-t border-gray-100 dark:border-gray-700 mt-4">
+        <div className="px-4 pt-4 border-t border-bl-line mt-4">
           <button 
             onClick={logout} 
-            className="flex items-center gap-3 text-[15px] font-medium text-gray-400 hover:text-[#E9ACBB] transition-colors w-full"
+            className="flex items-center gap-3 text-[15px] font-medium text-bl-muted hover:text-bl-primary-ink transition-colors w-full"
           >
             <LogOut className="w-5 h-5" />
             Cerrar sesión

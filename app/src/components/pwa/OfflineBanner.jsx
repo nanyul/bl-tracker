@@ -18,7 +18,7 @@ export function OfflineBanner() {
   if (online) return null
 
   return (
-    <div className="fixed top-0 left-0 right-0 z-[60] bg-amber-500 text-white text-sm text-center py-2 px-4 flex items-center justify-center gap-2">
+    <div className="fixed top-0 left-0 right-0 z-[60] bg-[var(--pending-mark)] text-white text-sm text-center py-2 px-4 flex items-center justify-center gap-2">
       <WifiOff className="w-4 h-4" />
       Sin conexión — algunas funciones pueden no estar disponibles
     </div>

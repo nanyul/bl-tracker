@@ -48,12 +48,12 @@ const Input = forwardRef(({
         {...props}
       />
       {error && (
-        <p id={`${inputId}-error`} className="mt-1.5 text-sm text-red-500" role="alert">
+        <p id={`${inputId}-error`} className="mt-1.5 text-sm text-[var(--abandoned-ink)]" role="alert">
           {error}
         </p>
       )}
       {hint && !error && (
-        <p id={`${inputId}-hint`} className="mt-1.5 text-sm text-bl-sand">
+        <p id={`${inputId}-hint`} className="mt-1.5 text-sm text-bl-muted">
           {hint}
         </p>
       )}
