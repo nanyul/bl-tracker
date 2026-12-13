@@ -2,21 +2,8 @@
 /**
  * Migración de base de datos para BL Tracker
  */
-require_once __DIR__ . '/../api/config/Database.php';
-require_once __DIR__ . '/../api/config/db_config.php';
-
-// Cargar .env
-$dotenvPath = __DIR__ . '/../.env';
-if (file_exists($dotenvPath)) {
-    $lines = file($dotenvPath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-    foreach ($lines as $line) {
-        if (strpos(trim($line), '#') === 0) continue;
-        if (strpos($line, '=') === false) continue;
-        [$name, $value] = explode('=', $line, 2);
-        $_ENV[trim($name)] = trim($value);
-        putenv(trim($name) . '=' . trim($value));
-    }
-}
+require_once __DIR__ . '/../api/config/database.php';
+require_once __DIR__ . '/../api/config/config.php';
 
 try {
     // Primero crear la base de datos si no existe
@@ -51,6 +38,9 @@ try {
             id INT AUTO_INCREMENT PRIMARY KEY,
             anilist_id INT UNIQUE,
             mangadex_id VARCHAR(36) UNIQUE,
+            zonatmo_id VARCHAR(18) UNIQUE,
+            zonatmo_path VARCHAR(255),
+            lector_mangas_slug VARCHAR(180) UNIQUE,
             title VARCHAR(255) NOT NULL,
             title_english VARCHAR(255),
             title_romaji VARCHAR(255),
@@ -87,6 +77,13 @@ try {
     ");
     echo "✓ manhwas\n";
     
+    if (!$db->query("SHOW COLUMNS FROM manhwas LIKE 'zonatmo_id'")->fetch()) {
+        $db->exec("ALTER TABLE manhwas ADD zonatmo_id VARCHAR(18) UNIQUE, ADD zonatmo_path VARCHAR(255)");
+    }
+    if (!$db->query("SHOW COLUMNS FROM manhwas LIKE 'lector_mangas_slug'")->fetch()) {
+        $db->exec("ALTER TABLE manhwas ADD lector_mangas_slug VARCHAR(180) UNIQUE");
+    }
+
     // Tabla library
     $db->exec("
         CREATE TABLE IF NOT EXISTS library (
@@ -94,7 +91,7 @@ try {
             user_id INT NOT NULL,
             manhwa_id INT NOT NULL,
             status ENUM('LEYENDO', 'PENDIENTE', 'COMPLETADO', 'PAUSADO', 'ABANDONADO', 'RELECTURA') DEFAULT 'PENDIENTE',
-            current_chapter INT DEFAULT 0,
+            current_chapter DECIMAL(6,2) DEFAULT 0,
             favorite BOOLEAN DEFAULT FALSE,
             score DECIMAL(3,1),
             notes TEXT,
@@ -112,6 +109,11 @@ try {
     ");
     echo "✓ library\n";
     
+    $progressColumn = $db->query("SHOW COLUMNS FROM library LIKE 'current_chapter'")->fetch();
+    if ($progressColumn['Type'] !== 'decimal(6,2)') {
+        $db->exec("ALTER TABLE library MODIFY current_chapter DECIMAL(6,2) DEFAULT 0");
+    }
+
     // Tabla chapters
     $db->exec("
         CREATE TABLE IF NOT EXISTS chapters (

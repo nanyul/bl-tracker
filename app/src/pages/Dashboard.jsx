@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
+import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { BookOpen, Heart, Clock, TrendingUp, Plus, ArrowRight, AlertCircle, CheckCircle } from 'lucide-react'
+import { BookOpen, Heart, Clock, TrendingUp, Plus, ArrowRight, AlertCircle, CheckCircle, ChevronRight } from 'lucide-react'
 import { Card, CardContent } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
 import { Badge, StatusBadge } from '../components/ui/Badge'
@@ -25,16 +26,15 @@ export function Dashboard() {
 
   const loadDashboardData = async () => {
     try {
-      const [statsRes, libraryRes, chaptersRes] = await Promise.all([
+      const [statsRes, libraryRes, chaptersRes, favRes] = await Promise.all([
         libraryService.getStats(),
         libraryService.getMyLibrary({ status: 'LEYENDO', limit: 4 }),
-        chapterService.getNewChapters(),
+        libraryService.getNewChapters(),
+        libraryService.getMyLibrary({ favorite: true, limit: 4 }),
       ])
       
       setStats(statsRes)
       setContinueReading(libraryRes.data || [])
-      
-      const favRes = await libraryService.getMyLibrary({ favorite: true, limit: 4 })
       setFavorites(favRes.data || [])
       
       setNewChapters(chaptersRes || [])
@@ -46,10 +46,10 @@ export function Dashboard() {
   }
 
   const statCards = [
-    { label: 'Leyendo', value: stats?.reading || 0, icon: BookOpen, color: 'text-bl-blue', bg: 'bg-bl-blue/20' },
-    { label: 'Completados', value: stats?.completed || 0, icon: CheckCircle, color: 'text-bl-pink', bg: 'bg-bl-pink/20' },
-    { label: 'Pendientes', value: stats?.pending || 0, icon: Clock, color: 'text-bl-green', bg: 'bg-bl-green/20' },
-    { label: 'Favoritos', value: stats?.favorites || 0, icon: Heart, color: 'text-bl-peach', bg: 'bg-bl-peach/40' },
+    { label: 'Leyendo', value: stats?.reading || 0, icon: BookOpen, card: 'bg-[#EEF2F7] text-[#6B8CA8] border-[#C9B297]/20 dark:bg-[#2A3540] dark:text-[#8FB0CC] dark:border-gray-600' },
+    { label: 'Leídos', value: stats?.completed || 0, icon: CheckCircle, card: 'bg-[#FDF2F4] text-[#C07A8A] border-[#E9ACBB]/20 dark:bg-[#3A2A32] dark:text-[#D89BAA]' },
+    { label: 'Pendientes', value: stats?.pending || 0, icon: Clock, card: 'bg-[#EEF5EE] text-[#6BAE75] border-[#8FBC93]/20 dark:bg-[#2A3A2E] dark:text-[#8FBC93]' },
+    { label: 'Favoritos', value: stats?.favorites || 0, icon: Heart, card: 'bg-white text-[#9AA0A6] border-gray-100 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-700' },
   ]
 
   if (loading) {
@@ -71,10 +71,10 @@ export function Dashboard() {
         animate={{ opacity: 1, y: 0 }}
         className="mb-8"
       >
-        <h1 className="font-display text-4xl font-bold text-gray-900">
+        <h1 className="font-display text-4xl md:text-5xl font-bold text-gray-900 dark:text-gray-100">
           ¡Hola, {user?.name?.split(' ')[0] || 'lector'}! 👋
         </h1>
-        <p className="text-bl-textLight mt-1">Aquí tienes un resumen de tu biblioteca.</p>
+        <p className="text-base md:text-lg text-gray-500 dark:text-gray-400 mt-2">Aquí tienes un resumen de tu biblioteca.</p>
       </motion.div>
 
       <motion.div
@@ -90,12 +90,10 @@ export function Dashboard() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 + index * 0.05 }}
           >
-            <Card className="p-6 text-center shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
-              <div className={cn('w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-4', stat.bg)}>
-                <stat.icon className={cn('w-7 h-7', stat.color)} />
-              </div>
-              <p className="text-sm font-medium text-gray-500">{stat.label}</p>
-              <p className="font-display text-3xl font-bold text-gray-900 mt-1">{stat.value}</p>
+            <Card className={`p-5 border shadow-sm hover:shadow-sm transition-shadow ${stat.card}`}>
+              <stat.icon className="w-6 h-6 mb-5 opacity-80" />
+              <p className="text-sm font-medium opacity-80">{stat.label}</p>
+              <p className="font-display text-3xl font-bold text-gray-900 dark:text-gray-100 mt-1">{stat.value}</p>
             </Card>
           </motion.div>
         ))}
@@ -107,36 +105,47 @@ export function Dashboard() {
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 0.2 }}
-          className="bg-white p-6 rounded-[24px] shadow-sm border border-gray-100"
+          className="bg-white dark:bg-gray-800 p-5 rounded-[20px] shadow-sm border border-gray-100 dark:border-gray-700"
         >
-          <div className="flex items-center justify-between mb-6 border-b border-gray-100 pb-4">
-            <h2 className="font-display text-xl font-bold text-gray-900">
+          <div className="flex items-center justify-between mb-4 border-b border-gray-100 dark:border-gray-700 pb-3">
+            <h2 className="font-display text-sm font-bold text-gray-900 dark:text-gray-100">
               Actualizaciones
             </h2>
             {newChapters.length > 0 && (
-              <Button variant="ghost" size="sm" asChild className="text-bl-blue">
-                <a href="/notifications" className="text-sm">Ver todas +</a>
+              <Button variant="ghost" size="sm" asChild className="text-[#6B8CA8] text-xs">
+                <Link to="/notifications">Ver todas +</Link>
               </Button>
             )}
           </div>
           
           {newChapters.length > 0 ? (
             <div className="space-y-4">
-              {newChapters.slice(0, 4).map((item, index) => (
-                <div key={item.manhwa_id} className="flex items-center gap-4">
-                  {(item.manhwa || item).cover_image ? (
-                    <img src={(item.manhwa || item).cover_image} alt="cover" className="w-12 h-16 object-cover rounded-xl shadow-sm" />
+              {newChapters.slice(0, 4).map((item, index) => {
+                const manhwaId = item.manhwa_id || item.manhwa?.id || item.id
+                const title = item.title || (item.manhwa || item).title_english || (item.manhwa || item).title_romaji || (item.manhwa || item).title
+                const chapList = item.new_chapters || item.chapters || []
+                const chapterLabel = chapList.length > 0
+                  ? (chapList.length === 1
+                      ? `Cap. ${Number(chapList[0].chapter_number).toFixed(0)}`
+                      : `Caps. ${chapList.slice(0,3).map(c=> Number(c.chapter_number).toFixed(0)).join(', ')}${chapList.length>3 ? ' +' + (chapList.length-3) : ''}`)
+                  : (item.chapter_number ? `Cap. ${Number(item.chapter_number).toFixed(0)}` : '')
+                return (
+                <Link key={`${item.manhwa_id}_${item.chapter_id || index}`} to={manhwaId ? `/manhwa/${manhwaId}` : '#'} className="flex items-center gap-4 p-2 -m-2 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700/40 transition-colors group">
+                  {item.cover_image || (item.manhwa || item).cover_image ? (
+                    <img src={item.cover_image || (item.manhwa || item).cover_image} alt={title} className="w-12 h-16 object-cover rounded-xl shadow-sm shrink-0" />
                   ) : (
-                    <div className="w-12 h-16 bg-gray-100 rounded-xl flex items-center justify-center"><BookOpen className="w-5 h-5 text-gray-400"/></div>
+                    <div className="w-12 h-16 bg-gray-100 rounded-xl flex items-center justify-center shrink-0"><BookOpen className="w-5 h-5 text-gray-400"/></div>
                   )}
                   <div className="flex-1 min-w-0">
-                    <h3 className="font-medium text-gray-900 truncate">{(item.manhwa || item).title_english || (item.manhwa || item).title_romaji || (item.manhwa || item).title}</h3>
-                    <p className="text-sm text-bl-blue font-medium mt-0.5">
-                      +{item.new_chapters_count} capítulo{item.new_chapters_count > 1 ? 's' : ''}
+                    <h3 className="font-medium text-gray-900 dark:text-gray-100 truncate group-hover:text-[#6B8CA8]">{title}</h3>
+                    <p className="text-sm text-[#6B8CA8] font-medium mt-0.5">
+                      {chapterLabel}
                     </p>
                   </div>
-                </div>
-              ))}
+                  <ChevronRight className="w-4 h-4 text-gray-300 shrink-0 group-hover:text-[#6B8CA8]" />
+                </Link>
+                )
+              })}
             </div>
           ) : (
             <div className="text-center py-8 text-gray-400 text-sm">No hay actualizaciones recientes</div>
@@ -148,15 +157,15 @@ export function Dashboard() {
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 0.3 }}
-          className="bg-white p-6 rounded-[24px] shadow-sm border border-gray-100"
+          className="bg-white dark:bg-gray-800 p-5 rounded-[20px] shadow-sm border border-gray-100 dark:border-gray-700"
         >
-          <div className="flex items-center justify-between mb-6 border-b border-gray-100 pb-4">
-            <h2 className="font-display text-xl font-bold text-gray-900">
+          <div className="flex items-center justify-between mb-4 border-b border-gray-100 dark:border-gray-700 pb-3">
+            <h2 className="font-display text-sm font-bold text-gray-900 dark:text-gray-100">
               Continuar leyendo
             </h2>
             {continueReading.length > 0 && (
-              <Button variant="ghost" size="sm" asChild className="text-bl-blue">
-                <a href="/library?status=LEYENDO" className="text-sm">Ver todas +</a>
+              <Button variant="ghost" size="sm" asChild className="text-[#6B8CA8] text-xs">
+                <Link to="/library?status=LEYENDO">Ver todas +</Link>
               </Button>
             )}
           </div>
@@ -170,7 +179,7 @@ export function Dashboard() {
                 const percent = Math.min(100, Math.round((current / total) * 100))
                 
                 return (
-                  <div key={entry.manhwa_id} className="flex items-center gap-4">
+                  <div key={`${entry.manhwa_id}_${index}`} className="flex items-center gap-4">
                     {manhwa.cover_image ? (
                       <img src={manhwa.cover_image} alt="cover" className="w-12 h-16 object-cover rounded-xl shadow-sm" />
                     ) : (
@@ -206,7 +215,7 @@ export function Dashboard() {
           <h3 className="font-display text-xl font-semibold text-gray-900 mb-2">Tu biblioteca está vacía</h3>
           <p className="text-gray-500 mb-6">Empieza a buscar y agregar manhwas a tu biblioteca</p>
           <Button asChild variant="primary" size="lg">
-            <a href="/search">Buscar tu primer manhwa</a>
+            <Link to="/search">Buscar tu primer manhwa</Link>
           </Button>
         </motion.div>
       )}

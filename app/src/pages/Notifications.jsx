@@ -42,12 +42,12 @@ export function Notifications() {
     <div className="page-container pb-16">
       <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} className="mb-8 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-bl-rose/20 text-bl-roseDark">
-            <Bell className="h-6 w-6" />
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E9ACBB]/20 text-[#C07A8A]">
+            <Bell className="h-5 w-5" />
           </div>
           <div>
-            <h1 className="font-display text-3xl font-bold text-gray-900">Notificaciones</h1>
-            <p className="text-bl-textLight">Capítulos nuevos de las obras que sigues.</p>
+            <h1 className="font-display text-2xl font-bold text-gray-900 dark:text-gray-100">Notificaciones</h1>
+            <p className="text-sm text-gray-400 dark:text-gray-500">Capítulos nuevos de las obras que sigues.</p>
           </div>
         </div>
         <Button variant="outline" size="sm" onClick={loadNotifications} disabled={loading} aria-label="Actualizar notificaciones">

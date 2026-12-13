@@ -8,10 +8,11 @@ $dotenv = __DIR__ . '/../../.env';
 if (file_exists($dotenv)) {
     $lines = file($dotenv, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
     foreach ($lines as $line) {
-        if (strpos(trim($line), '#') === 0) continue;
+        if (strpos(trim($line), '#') === 0 || !str_contains($line, '=')) continue;
         [$name, $value] = explode('=', $line, 2);
-        $_ENV[trim($name)] = trim($value);
-        putenv(trim($name) . '=' . trim($value));
+        $name = trim($name);
+        $environmentValue = getenv($name);
+        $_ENV[$name] = $environmentValue === false ? trim($value) : $environmentValue;
     }
 }
 

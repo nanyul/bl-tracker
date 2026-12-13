@@ -1,6 +1,8 @@
 import { useState, useEffect, useMemo } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Search, Filter, Grid, List, Heart, Download, RefreshCw, ChevronDown } from 'lucide-react'
+import { Search, Filter, Grid, List, Heart, Download, RefreshCw, ChevronDown, BookOpen } from 'lucide-react'
+import { toast } from 'react-hot-toast'
 import { Button } from '../components/ui/Button'
 import { Input } from '../components/ui/Input'
 import { Card, CardContent } from '../components/ui/Card'
@@ -17,6 +19,7 @@ const STATUSES = ['LEYENDO', 'PENDIENTE', 'COMPLETADO', 'PAUSADO', 'ABANDONADO',
 
 export function Library() {
   const { user } = useAuth()
+  const location = useLocation()
   const [library, setLibrary] = useState([])
   const [loading, setLoading] = useState(true)
   const [filters, setFilters] = useState({
@@ -31,11 +34,11 @@ export function Library() {
   const [layout, setLayout] = useState('grid')
   const [hasMore, setHasMore] = useState(true)
   const [totalCount, setTotalCount] = useState(0)
+  const [statsServer, setStatsServer] = useState(null)
 
   const loadLibrary = async (reset = false) => {
     if (reset) {
       setLibrary([])
-      setFilters(prev => ({ ...prev, page: 1 }))
     }
     setLoading(true)
     try {
@@ -49,12 +52,26 @@ export function Library() {
       }
       setHasMore(pagination.has_more ?? pagination.hasMore ?? false)
       setTotalCount(pagination.total || 0)
+      const statsRes = await libraryService.getStats().catch(() => null)
+      if (statsRes) setStatsServer(statsRes)
     } catch (error) {
       console.error('Error loading library:', error)
+      toast.error('Error cargando biblioteca')
     } finally {
       setLoading(false)
     }
   }
+
+  // Refrescar al volver a la pestaña (fix filtros 0 tras cambiar estado en Detalle)
+  useEffect(() => {
+    const onFocus = () => loadLibrary(true)
+    window.addEventListener('focus', onFocus)
+    return () => window.removeEventListener('focus', onFocus)
+  }, [filters.status, filters.favorite])
+
+  useEffect(() => {
+    loadLibrary(true)
+  }, [location.key])
 
   useEffect(() => {
     loadLibrary(true)
@@ -66,6 +83,10 @@ export function Library() {
     }, 300),
     []
   )
+
+  useEffect(() => {
+    return () => debouncedSearch.cancel?.()
+  }, [debouncedSearch])
 
   const handleSearch = (query) => {
     debouncedSearch(query)
@@ -87,8 +108,10 @@ export function Library() {
           ? { ...entry, favorite: !entry.favorite }
           : entry
       ))
+      toast.success('Favorito actualizado')
     } catch (error) {
       console.error('Error toggling favorite:', error)
+      toast.error('Error al actualizar favorito')
     }
   }
 
@@ -97,8 +120,10 @@ export function Library() {
     try {
       await libraryService.removeFromLibrary(manhwaId)
       setLibrary(prev => prev.filter(entry => entry.manhwa_id !== manhwaId))
+      toast.success('Eliminado de la biblioteca')
     } catch (error) {
       console.error('Error removing from library:', error)
+      toast.error('Error al eliminar')
     }
   }
 
@@ -125,13 +150,30 @@ export function Library() {
     return result
   }, [library, filters.search])
 
-  const stats = useMemo(() => ({
-    total: totalCount,
-    reading: library.filter(e => e.status === 'LEYENDO').length,
-    pending: library.filter(e => e.status === 'PENDIENTE').length,
-    completed: library.filter(e => e.status === 'COMPLETADO').length,
-    favorites: library.filter(e => e.favorite).length,
-  }), [library, totalCount])
+  const stats = useMemo(() => {
+    if (statsServer) {
+      return {
+        total: Number(statsServer.total || totalCount),
+        reading: Number(statsServer.reading || 0),
+        pending: Number(statsServer.pending || 0),
+        completed: Number(statsServer.completed || 0),
+        favorites: Number(statsServer.favorites || 0),
+        paused: Number(statsServer.paused || 0),
+        dropped: Number(statsServer.dropped || 0),
+        rereading: Number(statsServer.rereading || 0),
+      }
+    }
+    return {
+      total: totalCount,
+      reading: library.filter(e => e.status === 'LEYENDO').length,
+      pending: library.filter(e => e.status === 'PENDIENTE').length,
+      completed: library.filter(e => e.status === 'COMPLETADO').length,
+      favorites: library.filter(e => e.favorite).length,
+      paused: library.filter(e => e.status === 'PAUSADO').length,
+      dropped: library.filter(e => e.status === 'ABANDONADO').length,
+      rereading: library.filter(e => e.status === 'RELECTURA').length,
+    }
+  }, [library, totalCount, statsServer])
 
   return (
     <div className="page-container">
@@ -142,8 +184,8 @@ export function Library() {
       >
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
           <div>
-            <h1 className="font-display text-3xl font-bold text-gray-900">Mi Biblioteca</h1>
-            <p className="text-bl-sand mt-1">
+            <h1 className="font-display text-2xl font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2"><BookOpen className="w-6 h-6 text-[#C9B297]" /> Mi biblioteca</h1>
+            <p className="text-gray-400 dark:text-gray-500 text-sm mt-0.5">
               {stats.total} obra{stats.total !== 1 ? 's' : ''} en total
             </p>
           </div>
@@ -192,45 +234,30 @@ export function Library() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
-        className="mb-6 flex flex-wrap gap-2"
+        className="mb-6 flex flex-wrap gap-1.5 bg-white dark:bg-gray-800 p-1.5 rounded-2xl border border-gray-100 dark:border-gray-700 w-fit"
       >
-        {STATUSES.map(status => (
-          <Button
-            key={status}
-            variant={filters.status === status ? 'primary' : 'outline'}
-            size="sm"
-            onClick={() => handleStatusFilter(status)}
-            className={cn(
-              'relative',
-              status === 'LEYENDO' && 'bg-bl-sage/10 border-bl-sage/30 text-bl-sageDark hover:bg-bl-sage/20',
-              status === 'PENDIENTE' && 'bg-bl-butter/50 border-bl-butter/30 text-amber-700 hover:bg-bl-butter',
-              status === 'COMPLETADO' && 'bg-bl-sage/10 border-bl-sage/30 text-bl-sageDark hover:bg-bl-sage/20',
-              status === 'PAUSADO' && 'bg-bl-sand/20 border-bl-sand/30 text-bl-sandDark hover:bg-bl-sand/30',
-              status === 'ABANDONADO' && 'bg-gray-100 border-gray-200 text-gray-500 hover:bg-gray-200',
-              status === 'RELECTURA' && 'bg-bl-rose/10 border-bl-rose/30 text-bl-roseDark hover:bg-bl-rose/20',
-            )}
-          >
-            {getStatusLabel(status)}
-            <span className={cn(
-              'ml-2 px-1.5 py-0.5 text-xs rounded-full',
-              filters.status === status ? 'bg-white/30' : 'bg-black/10'
-            )}>
-              {stats[status.toLowerCase()] || 0}
-            </span>
-          </Button>
-        ))}
-        <Button
-          variant={filters.favorite ? 'rose' : 'outline'}
-          size="sm"
+        {['', ...STATUSES].map(status => {
+          const label = status ? getStatusLabel(status) : 'Todos'
+          const active = filters.status === status
+          return (
+            <button
+              key={status || 'todos'}
+              onClick={() => handleStatusFilter(status)}
+              className={cn(
+                'px-3 py-1.5 rounded-xl text-[12px] font-medium transition-all',
+                active ? 'bg-[#C9B297] text-white shadow-sm dark:bg-[#8FBC93]' : 'text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'
+              )}
+            >
+              {label}
+            </button>
+          )
+        })}
+        <button
           onClick={() => setFilters(prev => ({ ...prev, favorite: !prev.favorite, page: 1 }))}
-          className="flex items-center gap-1"
+          className={cn('px-3 py-1.5 rounded-xl text-[12px] font-medium flex items-center gap-1', filters.favorite ? 'bg-[#E9ACBB] text-white' : 'text-gray-500 hover:bg-gray-50')}
         >
-          <Heart className={cn('w-4 h-4', filters.favorite && 'fill-current')} />
-          Favoritos
-          <span className={cn('ml-2 px-1.5 py-0.5 text-xs rounded-full', filters.favorite ? 'bg-white/30' : 'bg-black/10')}>
-            {stats.favorites}
-          </span>
-        </Button>
+          <Heart className={cn('w-3.5 h-3.5', filters.favorite && 'fill-current')} /> Favoritos
+        </button>
       </motion.div>
 
       <AnimatePresence mode="popLayout">
@@ -253,7 +280,7 @@ export function Library() {
             </p>
             {!filters.search && (
               <Button asChild variant="primary" size="lg">
-                <a href="/search">Buscar manhwas</a>
+                <Link to="/search">Buscar manhwas</Link>
               </Button>
             )}
           </motion.div>
@@ -265,7 +292,7 @@ export function Library() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"
+                className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3"
               >
                 {filteredLibrary.map((entry, index) => (
                   <motion.div

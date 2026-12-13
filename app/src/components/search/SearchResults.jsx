@@ -15,7 +15,7 @@ export function SearchResults({
   isLoadingMore,
   layout = 'grid'
 }) {
-  if (isLoading && !hasSearched) {
+  if (isLoading) {
     return <SearchResultsSkeleton count={8} />
   }
 
@@ -47,29 +47,35 @@ export function SearchResults({
       <AnimatePresence mode="popLayout">
         {layout === 'grid' ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-            {results.map((manhwa, index) => (
-              <motion.div
-                key={manhwa.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.05 }}
-              >
-                <ManhwaCard manhwa={manhwa} />
-              </motion.div>
-            ))}
+            {results.map((manhwa, index) => {
+              const key = manhwa.id || manhwa.anilist_id || manhwa.zonatmo_id || manhwa.lector_mangas_slug || `result-${index}`;
+              return (
+                <motion.div
+                  key={key}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: index * 0.05 }}
+                >
+                  <ManhwaCard manhwa={manhwa} />
+                </motion.div>
+              );
+            })}
           </div>
         ) : (
           <div className="space-y-4">
-            {results.map((manhwa, index) => (
-              <motion.div
-                key={manhwa.id}
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: index * 0.03 }}
-              >
-                <ManhwaCard manhwa={manhwa} variant="horizontal" />
-              </motion.div>
-            ))}
+            {results.map((manhwa, index) => {
+              const key = manhwa.id || manhwa.anilist_id || manhwa.zonatmo_id || manhwa.lector_mangas_slug || `result-${index}`;
+              return (
+                <motion.div
+                  key={key}
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: index * 0.03 }}
+                >
+                  <ManhwaCard manhwa={manhwa} variant="horizontal" />
+                </motion.div>
+              );
+            })}
           </div>
         )}
       </AnimatePresence>

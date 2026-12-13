@@ -95,6 +95,7 @@ export const manhwaService = {
         q: query,
         page,
         per_page: perPage,
+        ...filters,
       },
     })
     return unwrap(response)
@@ -132,6 +133,47 @@ export const manhwaService = {
 
   async updateChapters(id) {
     const response = await api.post(`/manhwa/${id}/update-chapters`)
+    return unwrap(response)
+  },
+}
+
+export const zonaTmoService = {
+  async getPages(uploadId) {
+    return unwrap(await api.get(`/zonatmo/chapters/${uploadId}/pages`))
+  },
+  async search(query, page) {
+    return unwrap(await api.get('/zonatmo/search', { params: { q: query, page } }))
+  },
+  async getWork(path) {
+    return unwrap(await api.get('/zonatmo/work', { params: { path } }))
+  },
+}
+
+export const lectorMangasService = {
+  async search(query, page) {
+    return unwrap(await api.get('/lector-mangas/search', { params: { q: query, page } }))
+  },
+  async importWork(url) {
+    return unwrap(await api.post('/lector-mangas/work', { url }))
+  },
+  async getWork(url) {
+    return unwrap(await api.get('/lector-mangas/work', { params: { url } }))
+  },
+  async getPages(slug, number) {
+    return unwrap(await api.get(`/lector-mangas/chapters/${slug}/${number}/pages`))
+  },
+}
+
+export const raventardService = {
+  async getAlternativePages() {
+    return unwrap(await api.get('/raventard/mercenario-norteno/chapters/280/alternative'))
+  },
+  async getChapters() {
+    const response = await api.get('/raventard/mercenario-norteno/chapters')
+    return unwrap(response).chapters
+  },
+  async getPages(chapterNumber) {
+    const response = await api.get(`/raventard/mercenario-norteno/chapters/${chapterNumber}/pages`)
     return unwrap(response)
   },
 }
@@ -189,8 +231,13 @@ export const chapterService = {
     return unwrap(response)
   },
 
-  async getPages(chapterId) {
-    const response = await api.get(`/chapters/${chapterId}/pages`)
+  async getChapter(manhwaId, chapterId) {
+    const response = await api.get(`/chapters/${manhwaId}/${chapterId}`)
+    return unwrap(response)
+  },
+
+  async getPages(manhwaId, chapterId) {
+    const response = await api.get(`/chapters/${manhwaId}/${chapterId}/pages`)
     return unwrap(response)
   },
 
@@ -208,6 +255,13 @@ export const chapterService = {
     const response = await api.patch(`/chapters/${chapterId}/read`)
     return unwrap(response)
   },
+
+  getImageProxyUrl(imagePath) {
+    // Mantener extensión para que MangaDex CDN resuelva correctamente
+    // imagePath ej: data/<hash>/page.jpg o data-saver/<hash>/page.jpg
+    const cleanPath = imagePath.replace(/^\/+/, '')
+    return `${API_BASE_URL.replace(/\/$/, '')}/proxy/mangadex/image/${cleanPath}`
+  },
 }
 
 export const userService = {
@@ -223,6 +277,21 @@ export const userService = {
 
   async updatePassword(data) {
     const response = await api.put('/user/password', data)
+    return unwrap(response)
+  },
+
+  async getSettings() {
+    const response = await api.get('/user/settings')
+    return unwrap(response)
+  },
+
+  async updateSettings(data) {
+    const response = await api.put('/user/settings', data)
+    return unwrap(response)
+  },
+
+  async deleteAccount() {
+    const response = await api.delete('/auth/account')
     return unwrap(response)
   },
 }

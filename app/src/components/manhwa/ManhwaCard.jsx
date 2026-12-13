@@ -58,7 +58,11 @@ export function ManhwaCard({
   const parsedTags = parseJsonArray(tags)
 
   // Search results use AniList IDs until the detail endpoint creates the local record.
-  const linkPath = id ? `/manhwa/${id}` : `/manhwa/anilist/${anilist_id}`
+  const zonaTmoPath = manhwa.zonatmo_path
+  const lectorSlug = manhwa.lector_mangas_slug
+  const linkPath = id ? `/manhwa/${id}` : lectorSlug ? `/manhwa/lector-mangas/${lectorSlug}` : zonaTmoPath
+    ? zonaTmoPath.replace('/library/', '/manhwa/zonatmo/')
+    : `/manhwa/anilist/${anilist_id}`
 
   const displayTitle = title_english || title_romaji || title || 'Sin título'
   const coverImage = cover_image || banner_image
@@ -79,9 +83,13 @@ export function ManhwaCard({
         return
       }
 
-      const localManhwa = id ? manhwa : await manhwaService.getByAniListId(anilist_id)
+      const reference = lectorSlug
+        ? { lector_mangas_url: `https://lector-mangas.lat/comics/${lectorSlug}` }
+        : zonaTmoPath
+        ? { zonatmo_path: zonaTmoPath, title: displayTitle }
+        : { manhwa_id: id || (await manhwaService.getByAniListId(anilist_id)).id }
       const newEntry = await libraryService.addToLibrary({
-        manhwa_id: localManhwa.id,
+        ...reference,
         status: 'PENDIENTE',
         favorite: true,
       })
@@ -106,9 +114,9 @@ export function ManhwaCard({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
     >
-      <Link to={linkPath} className="block h-full">
-        <Card className="h-full flex flex-col group cursor-pointer bg-bl-blue/10 border-bl-blue/30 hover:bg-bl-blue/20 hover:shadow-elevated transition-shadow">
-          <div className="relative aspect-[2/3] overflow-hidden bg-bl-sand/10">
+      <Link to={linkPath} state={(lectorSlug || (zonaTmoPath && !id)) ? { work: manhwa } : undefined} className="block h-full">
+        <Card className="h-full flex flex-col group cursor-pointer bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-[20px] overflow-hidden hover:shadow-elevated transition-shadow">
+          <div className="relative aspect-[3/4] overflow-hidden bg-gray-50 dark:bg-gray-700">
           {coverImage ? (
             <img
               src={coverImage}
@@ -122,29 +130,24 @@ export function ManhwaCard({
             </div>
           )}
           
-          <div className="absolute top-3 left-3 flex gap-1.5">
-            <StatusBadge status={libraryEntry?.status || 'PENDIENTE'} />
-            {publicationStatus && (
-              <Badge variant="default" className={statusColors[publicationStatus] || 'bg-bl-sand/20 text-bl-sandDark'}>
-                {publicationStatus}
-              </Badge>
-            )}
+          <div className="absolute top-2 left-2 flex gap-1.5">
+            {libraryEntry && <StatusBadge status={libraryEntry.status} />}
           </div>
 
-          <div className="absolute bottom-3 right-3 flex flex-col gap-1.5">
+          <div className="absolute top-2 right-2 flex flex-col gap-1.5">
             {showActions && isAuthenticated && (
               <button
                 onClick={handleFavoriteClick}
                 disabled={isSaving}
                 className={cn(
-                  'p-2 rounded-full transition-all duration-200',
+                  'w-7 h-7 rounded-full flex items-center justify-center transition-all duration-200 shadow-sm',
                   savedEntry?.favorite
-                    ? 'bg-bl-rose/90 text-white'
-                    : 'bg-white/90 text-bl-sand hover:bg-bl-rose/10 hover:text-bl-rose'
+                    ? 'bg-[#E9ACBB] text-white'
+                    : 'bg-white/90 text-gray-400 hover:text-[#E9ACBB] dark:bg-gray-800/90'
                 )}
                 aria-label={savedEntry?.favorite ? 'Quitar de favoritos' : 'Añadir a favoritos'}
               >
-                <Heart className={cn('w-5 h-5', savedEntry?.favorite && 'fill-current')} />
+                <Heart className={cn('w-4 h-4', savedEntry?.favorite && 'fill-current')} />
               </button>
             )}
             {showActions && onRemove && (
@@ -165,69 +168,35 @@ export function ManhwaCard({
           </div>
         </div>
 
-        <div className="p-4 flex flex-col flex-1">
-          <h3 className="font-display font-semibold text-gray-900 line-clamp-1 mb-1">
+        <div className="p-3 flex flex-col flex-1 bg-white dark:bg-gray-800">
+          <h3 className="font-medium text-[13px] text-gray-900 dark:text-gray-100 line-clamp-1">
             {displayTitle}
           </h3>
-
-          {title_english && title_romaji && title_english !== title_romaji && (
-            <p className="text-sm text-bl-sand line-clamp-1 mb-2">
-              {title_romaji}
-            </p>
-          )}
-
-          {description && (
-            <p className="text-sm text-gray-500 line-clamp-3 mb-3 flex-1">
-              {truncate(description, 120)}
-            </p>
-          )}
-
-          <div className="flex flex-wrap gap-1.5 mb-3">
-            {parsedGenres.slice(0, 3).map((genre) => (
-              <Badge key={genre.id || genre} variant="default" className="text-xs">
-                {genre.name || genre}
-              </Badge>
-            ))}
-            {parsedTags.slice(0, 2).map((tag) => (
-              <Badge key={tag.id || tag} variant="rose" className="text-xs">
-                {tag.name || tag}
-              </Badge>
-            ))}
-            {(parsedGenres.length > 3 || parsedTags.length > 2) && (
-              <Badge variant="default" className="text-xs text-bl-sand/60">
-                +{Math.max(0, parsedGenres.length - 3) + Math.max(0, parsedTags.length - 2)}
-              </Badge>
-            )}
-          </div>
-
-          <div className="flex items-center justify-between text-xs text-bl-sand border-t border-bl-sand/20 pt-3">
-            <div className="flex items-center gap-2">
-              {chapters && (
-                <span className="flex items-center gap-1">
-                  <BookOpen className="w-3.5 h-3.5" />
-                  {chapters} caps
-                </span>
-              )}
-              {average_score && (
-                <span className="flex items-center gap-1">
-                  <Star className="w-3.5 h-3.5 fill-current text-bl-butter" />
-                  {average_score / 10}
-                </span>
-              )}
+          {libraryEntry && (
+            <div className="mt-1 flex items-center gap-1.5">
+              <span className={cn('text-[11px] px-2 py-0.5 rounded-full font-medium',
+                libraryEntry.status==='LEYENDO'&&'bg-[#E9ACBB]/20 text-[#C07A8A]',
+                libraryEntry.status==='COMPLETADO'&&'bg-[#8FBC93]/20 text-[#6BAE75]',
+                libraryEntry.status==='PENDIENTE'&&'bg-[#EEEFE8] text-[#8A7A6A] border border-[#C9B297]/20',
+                libraryEntry.status==='PAUSADO'&&'bg-gray-100 text-gray-500',
+                libraryEntry.status==='ABANDONADO'&&'bg-gray-100 text-gray-400',
+                libraryEntry.status==='RELECTURA'&&'bg-[#C9B297]/20 text-[#8A7A6A]',
+                !libraryEntry.status&&'bg-gray-100 text-gray-500'
+              )}>{libraryEntry.status}</span>
+              {libraryEntry.favorite && <Heart className="w-3 h-3 text-[#E9ACBB] fill-current" />}
             </div>
-            {libraryEntry && libraryEntry.current_chapter && chapters && (
-              <div className="text-right">
-                <p className="font-medium text-bl-sage">
-                  Cap. {libraryEntry.current_chapter} / {chapters}
-                </p>
-                <div className="w-24 h-1.5 bg-bl-sand/20 rounded-full overflow-hidden mt-0.5">
-                  <div
-                    className="h-full bg-bl-sage rounded-full transition-all duration-500"
-                    style={{ width: `${Math.min(100, (libraryEntry.current_chapter / chapters) * 100)}%` }}
-                  />
-                </div>
+          )}
+          {!libraryEntry && parsedGenres[0] && (
+            <p className="text-[11px] text-gray-400 mt-0.5 line-clamp-1">{(parsedGenres[0]?.name || parsedGenres[0])}</p>
+          )}
+
+          <div className="flex items-center justify-between text-[11px] text-gray-400 border-t border-gray-100 dark:border-gray-700 pt-2 mt-2">
+            <span>Cap. {libraryEntry?.current_chapter ?? 0} / {chapters ?? '?'}</span>
+            {libraryEntry?.current_chapter && chapters ? (
+              <div className="w-14 h-1 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden">
+                <div className="h-full bg-[#8FBC93] rounded-full" style={{ width: `${Math.min(100, (libraryEntry.current_chapter / chapters) * 100)}%` }} />
               </div>
-            )}
+            ) : average_score ? <span className="flex items-center gap-1"><Star className="w-3 h-3 fill-current text-amber-400" />{(average_score/10).toFixed(1)}</span> : null}
           </div>
         </div>
       </Card>
@@ -301,7 +270,7 @@ export function ManhwaCardHorizontal({ manhwa, libraryEntry, onFavoriteToggle, o
           <div className="flex items-center justify-between pt-3 border-t border-bl-sand/20">
             <div className="flex items-center gap-3 text-xs text-bl-sand">
               {chapters && <span className="flex items-center gap-1"><BookOpen className="w-3.5 h-3.5" />{chapters} caps</span>}
-              {average_score && <span className="flex items-center gap-1"><Star className="w-3.5 h-3.5 fill-current text-bl-butter" />{average_score / 10}</span>}
+              {average_score && <span className="flex items-center gap-1"><Star className="w-3.5 h-3.5 fill-current text-amber-400" />{average_score / 10}</span>}
             </div>
             {showActions && libraryEntry && (
               <button

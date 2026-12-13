@@ -79,4 +79,36 @@ class User
         $stmt->execute($params);
         return (bool)$stmt->fetchColumn();
     }
+
+    public function getSettings(int $userId): array
+    {
+        $stmt = $this->db->prepare("SELECT * FROM user_settings WHERE user_id = ?");
+        $stmt->execute([$userId]);
+        $row = $stmt->fetch();
+        if (!$row) {
+            $this->db->prepare("INSERT INTO user_settings (user_id) VALUES (?)")->execute([$userId]);
+            $stmt->execute([$userId]);
+            $row = $stmt->fetch();
+        }
+        return $row ?: [];
+    }
+
+    public function upsertSettings(int $userId, array $data): bool
+    {
+        $allowed = ['theme','default_view','notifications_new_chapters','notifications_weekly','notifications_recommendations','language'];
+        $fields = [];
+        $values = [];
+        foreach ($allowed as $f) {
+            if (array_key_exists($f, $data)) {
+                $fields[] = "$f = ?";
+                $values[] = $data[$f];
+            }
+        }
+        if (empty($fields)) return true;
+        // ensure row exists
+        $this->getSettings($userId);
+        $values[] = $userId;
+        $stmt = $this->db->prepare("UPDATE user_settings SET " . implode(', ', $fields) . " WHERE user_id = ?");
+        return $stmt->execute($values);
+    }
 }

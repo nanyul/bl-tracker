@@ -20,15 +20,24 @@ export function AuthProvider({ children }) {
   }, [checkAuth])
 
   const login = async (email, password) => {
-    const { user: userData } = await authService.login(email, password)
-    setUser(userData)
-    return userData
+    try {
+      const { user: userData } = await authService.login(email, password)
+      setUser(userData)
+      return { success: true, user: userData }
+    } catch (err) {
+      return { success: false, error: err.data?.message || err.message || 'No se pudo iniciar sesión' }
+    }
   }
 
-  const register = async (name, email, password) => {
-    const { user: userData } = await authService.register(name, email, password)
-    setUser(userData)
-    return userData
+  const register = async (formData) => {
+    try {
+      const { name, email, password } = formData
+      const { user: userData } = await authService.register(name, email, password)
+      setUser(userData)
+      return { success: true, user: userData }
+    } catch (err) {
+      return { success: false, error: err.data?.message || err.message || 'No se pudo completar el registro' }
+    }
   }
 
   const logout = () => {
@@ -41,6 +50,16 @@ export function AuthProvider({ children }) {
     localStorage.setItem('bl_user', JSON.stringify(userData))
   }
 
+  const refreshProfile = async () => {
+    try {
+      const { userService } = await import('../services/api')
+      const fresh = await userService.getProfile()
+      const userData = fresh.user || fresh
+      updateUser(userData)
+      return userData
+    } catch { return null }
+  }
+
   const value = {
     user,
     loading,
@@ -48,6 +67,7 @@ export function AuthProvider({ children }) {
     register,
     logout,
     updateUser,
+    refreshProfile,
     isAuthenticated: !!user,
   }
 

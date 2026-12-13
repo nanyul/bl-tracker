@@ -166,11 +166,18 @@ class AuthController extends BaseController
     {
         $auth = new AuthMiddleware();
         $payload = $auth->requireAuth();
-        
-        if (!$this->userModel->delete((int)$payload['user_id'])) {
-            $this->error('Error al eliminar cuenta', 500);
+        $userId = (int)$payload['user_id'];
+        $db = Database::getInstance();
+        try {
+            $db->beginTransaction();
+            $db->prepare("DELETE FROM library WHERE user_id = ?")->execute([$userId]);
+            $db->prepare("DELETE FROM user_settings WHERE user_id = ?")->execute([$userId]);
+            if (!$this->userModel->delete($userId)) throw new Exception('delete failed');
+            $db->commit();
+        } catch (Exception $e) {
+            $db->rollBack();
+            $this->error('Error al eliminar cuenta: ' . $e->getMessage(), 500);
         }
-
         $this->success([], 'Cuenta eliminada permanentemente');
     }
 }

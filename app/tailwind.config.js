@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: 'class',
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
@@ -8,15 +9,24 @@ export default {
     extend: {
       colors: {
         bl: {
-          bg: '#EEEFE8',        // Alabaster
-          blue: '#C4D8E2',      // Columbia Blue
-          pink: '#E9ACBB',      // Cherry Blossom Pink
-          green: '#8FBC93',     // Cambridge Blue
-          peach: '#FCEBBF',     // Peach
-          text: '#4A4A4A',      // Soft dark for text
-          textLight: '#8A8A8A', // Soft gray for subtitles
+          cream: '#EEEFE8',
+          sand: '#C9B297',
+          rose: '#E9ACBB',
+          sage: '#8FBC93',
+          butter: '#FCEBBF',
+          creamDark: '#E0E1D8',
+          sandDark: '#B8A085',
+          roseDark: '#D89BAA',
+          sageDark: '#7FAB83',
+          butterDark: '#EBDCB0',
+          bg: '#EEEFE8',
+          blue: '#C4D8E2',
+          pink: '#E9ACBB',
+          green: '#8FBC93',
+          peach: '#FCEBBF',
+          text: '#4A4A4A',
+          textLight: '#8A8A8A',
           white: '#FFFFFF',
-          // Variants for borders/hovers
           blueDark: '#A0BCC8',
           pinkDark: '#D694A5',
           greenDark: '#79A47D',

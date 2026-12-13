@@ -58,15 +58,66 @@ class Manhwa
         return $row ? $this->formatRow($row) : null;
     }
 
+    public function findByLectorMangasSlug(string $slug): ?array
+    {
+        $stmt = $this->db->prepare('SELECT * FROM manhwas WHERE lector_mangas_slug = ?');
+        $stmt->execute([$slug]);
+        $row = $stmt->fetch();
+        return $row ? $this->formatRow($row) : null;
+    }
+
+    public function saveLectorMangasWork(array $work): int
+    {
+        $stmt = $this->db->prepare(
+            'INSERT INTO manhwas (lector_mangas_slug, title, cover_image, description)
+             VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE id = LAST_INSERT_ID(id)'
+        );
+        $stmt->execute([
+            $work['lector_mangas_slug'],
+            mb_substr($work['title'], 0, 255),
+            $work['cover_image'],
+            $work['description'],
+        ]);
+        return (int)$this->db->lastInsertId();
+    }
+
+    public function findByZonaTmoId(string $id): ?array
+    {
+        $stmt = $this->db->prepare("SELECT * FROM manhwas WHERE zonatmo_id = ?");
+        $stmt->execute([$id]);
+        $row = $stmt->fetch();
+        return $row ? $this->formatRow($row) : null;
+    }
+
+    public function saveZonaTmoWork(array $work): int
+    {
+        $stmt = $this->db->prepare(
+            "INSERT INTO manhwas (zonatmo_id, zonatmo_path, title, format, cover_image, description)
+             VALUES (?, ?, ?, ?, ?, ?)
+             ON DUPLICATE KEY UPDATE id = LAST_INSERT_ID(id)"
+        );
+        $stmt->execute([
+            $work['zonatmo_id'],
+            $work['zonatmo_path'],
+            mb_substr($work['title'], 0, 255),
+            $work['format'],
+            $work['cover_image'] ?? null,
+            $work['description'] ?? null,
+        ]);
+        return (int)$this->db->lastInsertId();
+    }
+
     public function search(string $query, int $page = 1, int $perPage = 20, array $filters = []): array
     {
         $offset = ($page - 1) * $perPage;
         $where = ["(title LIKE ? OR title_english LIKE ? OR title_romaji LIKE ? OR description LIKE ?)"];
         $params = ["%$query%", "%$query%", "%$query%", "%$query%"];
 
-        if (!empty($filters['genres'])) {
-            $placeholders = implode(',', array_fill(0, count($filters['genres']), '?'));
-            $where[] = "JSON_CONTAINS(genres, ?)"; // Simplified for demo
+        foreach (['genres', 'tags'] as $column) {
+            foreach ($filters[$column] ?? [] as $value) {
+                $where[] = "JSON_CONTAINS($column, JSON_QUOTE(?))";
+                $params[] = $value;
+            }
         }
         if (!empty($filters['status'])) {
             $where[] = "status = ?";
@@ -75,9 +126,14 @@ class Manhwa
 
         $whereClause = implode(' AND ', $where);
         
-        $sql = "SELECT * FROM manhwas WHERE $whereClause ORDER BY popularity DESC LIMIT ? OFFSET ?";
-        $params[] = $perPage;
-        $params[] = $offset;
+        $order = match ($filters['sort'] ?? '') {
+            'SCORE_DESC' => 'average_score DESC',
+            'START_DATE_DESC' => 'start_date DESC',
+            'START_DATE_ASC' => 'start_date IS NULL, start_date ASC',
+            'TITLE_ROMAJI' => 'COALESCE(title_romaji, title) ASC',
+            default => 'popularity DESC',
+        };
+        $sql = "SELECT * FROM manhwas WHERE $whereClause ORDER BY $order, id ASC LIMIT $perPage OFFSET $offset";
 
         $stmt = $this->db->prepare($sql);
         $stmt->execute($params);
@@ -86,7 +142,7 @@ class Manhwa
         // Count total
         $countSql = "SELECT COUNT(*) FROM manhwas WHERE $whereClause";
         $countStmt = $this->db->prepare($countSql);
-        $countStmt->execute(array_slice($params, 0, -2));
+        $countStmt->execute($params);
         $total = (int)$countStmt->fetchColumn();
 
         return ['items' => $items, 'total' => $total];
@@ -150,7 +206,7 @@ class Manhwa
 
     public function getGenres(): array
     {
-        $stmt = $this->db->query("SELECT DISTINCT JSON_UNQUOTE(JSON_EXTRACT(genres, '$[*].name')) as genre FROM manhwas WHERE genres IS NOT NULL");
+        $stmt = $this->db->query("SELECT DISTINCT JSON_UNQUOTE(JSON_EXTRACT(genres, '\$[*]')) as genre FROM manhwas WHERE genres IS NOT NULL");
         $genres = [];
         foreach ($stmt->fetchAll() as $row) {
             $decoded = json_decode($row['genre'], true);
@@ -163,7 +219,7 @@ class Manhwa
 
     public function getTags(): array
     {
-        $stmt = $this->db->query("SELECT DISTINCT JSON_UNQUOTE(JSON_EXTRACT(tags, '$[*].name')) as tag FROM manhwas WHERE tags IS NOT NULL");
+        $stmt = $this->db->query("SELECT DISTINCT JSON_UNQUOTE(JSON_EXTRACT(tags, '\$[*]')) as tag FROM manhwas WHERE tags IS NOT NULL");
         $tags = [];
         foreach ($stmt->fetchAll() as $row) {
             $decoded = json_decode($row['tag'], true);

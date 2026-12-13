@@ -41,13 +41,45 @@ class Chapter
     public function bulkCreate(int $manhwaId, array $chapters): int
     {
         $count = 0;
-        foreach ($chapters as $chapter) {
-            $chapter['manhwa_id'] = $manhwaId;
-            if ($this->create($chapter)) {
-                $count++;
+        $this->db->beginTransaction();
+        try {
+            foreach ($chapters as $chapter) {
+                $chapter['manhwa_id'] = $manhwaId;
+                if ($this->create($chapter)) {
+                    $count++;
+                }
             }
+            $this->db->commit();
+        } catch (Exception $e) {
+            $this->db->rollBack();
+            throw $e;
         }
         return $count;
+    }
+
+    public function replaceAll(int $manhwaId, array $chapters): int
+    {
+        $this->db->beginTransaction();
+        try {
+            $this->deleteByManhwaId($manhwaId);
+            $count = 0;
+            foreach ($chapters as $chapter) {
+                $chapter['manhwa_id'] = $manhwaId;
+                if ($this->create($chapter)) $count++;
+            }
+            $this->db->commit();
+            return $count;
+        } catch (Exception $e) {
+            $this->db->rollBack();
+            throw $e;
+        }
+    }
+
+    public function findById(int $id): ?array
+    {
+        $stmt = $this->db->prepare("SELECT * FROM chapters WHERE id = ?");
+        $stmt->execute([$id]);
+        return $stmt->fetch() ?: null;
     }
 
     public function getByManhwaId(int $manhwaId): array
@@ -97,5 +129,14 @@ class Chapter
     {
         $stmt = $this->db->prepare("DELETE FROM chapters WHERE manhwa_id = ?");
         return $stmt->execute([$manhwaId]);
+    }
+
+    public function getByMangaDexId(int $manhwaId, string $mangadexChapterId): ?array
+    {
+        $stmt = $this->db->prepare(
+            "SELECT * FROM chapters WHERE manhwa_id = ? AND mangadex_chapter_id = ?"
+        );
+        $stmt->execute([$manhwaId, $mangadexChapterId]);
+        return $stmt->fetch() ?: null;
     }
 }

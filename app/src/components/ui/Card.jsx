@@ -1,15 +1,17 @@
+import { forwardRef } from 'react'
 import { cn } from '../../utils/helpers'
 
-export function Card({ className, children, hover = true, ...props }) {
+export const Card = forwardRef(function Card({ className, children, hover = true, ...props }, ref) {
   return (
     <div
+      ref={ref}
       className={cn('card', hover && 'card-hover', className)}
       {...props}
     >
       {children}
     </div>
   )
-}
+})
 
 export function CardHeader({ className, children, ...props }) {
   return (
@@ -34,3 +36,5 @@ export function CardFooter({ className, children, ...props }) {
     </div>
   )
 }
+
+Card.displayName = 'Card'

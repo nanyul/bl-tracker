@@ -72,8 +72,19 @@ export function generateId() {
 
 export function debounce(fn, delay) {
   let timeoutId
-  return (...args) => {
+  const debounced = (...args) => {
     clearTimeout(timeoutId)
     timeoutId = setTimeout(() => fn(...args), delay)
   }
+  debounced.cancel = () => clearTimeout(timeoutId)
+  return debounced
+}
+
+export function parseJsonArray(value) {
+  if (!value) return []
+  if (Array.isArray(value)) return value
+  if (typeof value === 'string') {
+    try { const parsed = JSON.parse(value); return Array.isArray(parsed) ? parsed : [] } catch { return [] }
+  }
+  return []
 }

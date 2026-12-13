@@ -83,9 +83,9 @@ class UserController extends BaseController
             $this->error('Datos inválidos', 422, $errors);
         }
 
-        $user = $this->userModel->findById((int)$payload['user_id']);
-        
-        if (!$user || !password_verify($currentPassword, $user['password_hash'])) {
+        $fullUser = $this->userModel->findByEmail($this->userModel->findById((int)$payload['user_id'])['email'] ?? '');
+        // findById no trae password_hash, buscar por email para verificar
+        if (!$fullUser || !password_verify($currentPassword, $fullUser['password_hash'])) {
             $this->error('Contraseña actual incorrecta', 401);
         }
 
@@ -96,5 +96,27 @@ class UserController extends BaseController
         }
 
         $this->success([], 'Contraseña actualizada');
+    }
+
+    public function getSettings(): void
+    {
+        $auth = new AuthMiddleware();
+        $payload = $auth->requireAuth();
+        $settings = $this->userModel->getSettings((int)$payload['user_id']);
+        $this->success($settings);
+    }
+
+    public function updateSettings(): void
+    {
+        $auth = new AuthMiddleware();
+        $payload = $auth->requireAuth();
+        $input = $this->getInput();
+        $allowed = ['theme','default_view','notifications_new_chapters','notifications_weekly','notifications_recommendations','language'];
+        $data = [];
+        foreach ($allowed as $k) if (array_key_exists($k, $input)) $data[$k] = $input[$k];
+        if (!$this->userModel->upsertSettings((int)$payload['user_id'], $data)) {
+            $this->error('Error al guardar preferencias', 500);
+        }
+        $this->success($this->userModel->getSettings((int)$payload['user_id']), 'Preferencias guardadas');
     }
 }

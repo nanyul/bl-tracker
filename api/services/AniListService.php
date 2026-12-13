@@ -60,10 +60,10 @@ class AniListService
     public function searchManga(string $query, int $page = 1, int $perPage = 20, array $filters = []): array
     {
         $graphql = '
-            query ($search: String, $page: Int, $perPage: Int) {
+            query ($search: String, $page: Int, $perPage: Int, $genres: [String], $tags: [String], $status: MediaStatus, $sort: [MediaSort]) {
                 Page(page: $page, perPage: $perPage) {
                     pageInfo { total, hasNextPage }
-                    media(search: $search, type: MANGA, sort: POPULARITY_DESC) {
+                    media(search: $search, type: MANGA, genre_in: $genres, tag_in: $tags, status: $status, sort: $sort) {
                         id
                         title { romaji, english, native }
                         description
@@ -92,11 +92,16 @@ class AniListService
             }
         ';
 
-        $data = $this->executeQuery($graphql, [
-            'search' => $query ?: null,
+        $variables = array_filter([
+            'search' => $query !== '' ? $query : null,
             'page' => $page,
             'perPage' => $perPage,
-        ]);
+            'genres' => $filters['genres'] ?? null,
+            'tags' => $filters['tags'] ?? null,
+            'status' => ($filters['status'] ?? '') ?: null,
+            'sort' => [$filters['sort'] ?? 'POPULARITY_DESC'],
+        ], static fn($value) => $value !== null && $value !== []);
+        $data = $this->executeQuery($graphql, $variables);
 
         return $data['Page'] ?? ['media' => [], 'pageInfo' => []];
     }

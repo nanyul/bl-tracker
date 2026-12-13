@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "cd app && npm run dev",
     "build": "cd app && npm run build",
-    "api:dev": "cd api && php -S localhost:8000 -t public",
+    "api:dev": "php -S 127.0.0.1:8000 -t api/public api/public/index.php",
     "install:all": "npm install && cd app && npm install && cd ../api && composer install",
     "db:migrate": "cd database && php migrate.php"
   },

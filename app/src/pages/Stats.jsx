@@ -5,12 +5,12 @@ import { Card } from '../components/ui/Card'
 import { libraryService } from '../services/api'
 
 const statusRows = [
-  { key: 'reading', label: 'Leyendo', icon: BookOpen, color: 'bg-bl-blue', text: 'text-bl-blueDark' },
-  { key: 'pending', label: 'Pendientes', icon: Clock, color: 'bg-bl-butter', text: 'text-amber-700' },
-  { key: 'completed', label: 'Completados', icon: CheckCircle, color: 'bg-bl-sage', text: 'text-bl-sageDark' },
-  { key: 'paused', label: 'Pausados', icon: Pause, color: 'bg-bl-sand', text: 'text-bl-sandDark' },
+  { key: 'reading', label: 'Leyendo', icon: BookOpen, color: 'bg-[#C9B297]', text: 'text-[#8A7A6A]' },
+  { key: 'pending', label: 'Pendientes', icon: Clock, color: 'bg-[#EEEFE8] border border-[#C9B297]/30', text: 'text-[#8A7A6A]' },
+  { key: 'completed', label: 'Completados', icon: CheckCircle, color: 'bg-[#8FBC93]', text: 'text-[#6BAE75]' },
+  { key: 'paused', label: 'Pausados', icon: Pause, color: 'bg-gray-200', text: 'text-gray-500' },
   { key: 'dropped', label: 'Abandonados', icon: BarChart3, color: 'bg-gray-300', text: 'text-gray-600' },
-  { key: 'rereading', label: 'Relectura', icon: RotateCcw, color: 'bg-bl-rose', text: 'text-bl-roseDark' },
+  { key: 'rereading', label: 'Relectura', icon: RotateCcw, color: 'bg-[#E9ACBB]', text: 'text-[#C07A8A]' },
 ]
 
 export function Stats() {
@@ -43,21 +43,21 @@ export function Stats() {
     <div className="page-container pb-16">
       <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-bl-blue/20 text-bl-blueDark">
-            <BarChart3 className="h-6 w-6" />
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#C9B297]/20 text-[#6B8CA8]">
+            <BarChart3 className="h-5 w-5" />
           </div>
           <div>
-            <h1 className="font-display text-3xl font-bold text-gray-900">Estadísticas</h1>
-            <p className="text-bl-textLight">Una vista rápida de tu biblioteca.</p>
+            <h1 className="font-display text-2xl font-bold text-gray-900 dark:text-gray-100">Estadísticas</h1>
+            <p className="text-sm text-gray-400 dark:text-gray-500">Una vista rápida de tu biblioteca.</p>
           </div>
         </div>
       </motion.div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        <StatCard label="Obras en total" value={total} icon={BookOpen} className="bg-bl-blue/15 text-bl-blueDark" />
-        <StatCard label="Completadas" value={stats?.completed || 0} icon={CheckCircle} className="bg-bl-sage/20 text-bl-sageDark" />
-        <StatCard label="Leyendo" value={stats?.reading || 0} icon={TrendingUp} className="bg-bl-pink/15 text-bl-pinkDark" />
-        <StatCard label="Favoritos" value={stats?.favorites || 0} icon={Heart} className="bg-bl-butter/50 text-amber-700" />
+        <StatCard label="Obras en total" value={total} icon={BookOpen} className="bg-[#C9B297]/15 text-[#8A7A6A] border border-[#C9B297]/25" />
+        <StatCard label="Completadas" value={stats?.completed || 0} icon={CheckCircle} className="bg-[#8FBC93]/15 text-[#6BAE75] border border-[#8FBC93]/20" />
+        <StatCard label="Leyendo" value={stats?.reading || 0} icon={TrendingUp} className="bg-[#E9ACBB]/15 text-[#C07A8A] border border-[#E9ACBB]/20" />
+        <StatCard label="Favoritos" value={stats?.favorites || 0} icon={Heart} className="bg-white text-[#9AA0A6] border border-gray-200 shadow-sm" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">

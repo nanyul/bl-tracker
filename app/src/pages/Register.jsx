@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { BookOpen, Mail, Lock, User, Eye, EyeOff, AlertCircle } from 'lucide-react'
+import { Mail, Lock, User, Eye, EyeOff, AlertCircle } from 'lucide-react'
 import { Button } from '../components/ui/Button'
 import { useAuth } from '../context/AuthContext'
 
@@ -32,8 +32,8 @@ export function Register() {
       return
     }
 
-    if (formData.password.length < 6) {
-      setError('La contraseña debe tener al menos 6 caracteres')
+    if (formData.password.length < 8) {
+      setError('La contraseña debe tener al menos 8 caracteres')
       return
     }
 
@@ -49,13 +49,11 @@ export function Register() {
   return (
     <div className="flex flex-col h-full justify-center">
       <div className="text-center mb-6">
-        <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-bl-pink/10 text-bl-pink mb-4">
-          <BookOpen className="w-7 h-7" />
-        </div>
-        <h1 className="text-3xl font-display font-bold text-gray-900 mb-2">
+        <img src="/favicon-bltracker.png" alt="" width="56" height="56" className="mx-auto mb-3 block" />
+        <h1 className="mb-2 font-display text-3xl font-bold text-gray-900 dark:text-gray-100">
           Crear cuenta
         </h1>
-        <p className="text-bl-textLight text-sm">Únete a BL Tracker</p>
+        <p className="text-sm text-gray-600 dark:text-gray-400">Únete a BL Tracker</p>
       </div>
 
       {error && (

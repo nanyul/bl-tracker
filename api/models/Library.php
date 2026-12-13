@@ -11,18 +11,16 @@ class Library
         $this->db = Database::getInstance();
     }
 
-    public function add(int $userId, int $manhwaId, array $data = []): ?int
+    public function add(int $userId, int $manhwaId, array $data = [], bool $preserveProgress = false): ?int
     {
+        $onDuplicate = $preserveProgress
+            ? 'favorite = GREATEST(COALESCE(favorite, 0), VALUES(favorite))'
+            : 'status = VALUES(status), current_chapter = VALUES(current_chapter), favorite = VALUES(favorite),
+               score = VALUES(score), notes = VALUES(notes), updated_at = NOW()';
         $stmt = $this->db->prepare(
             "INSERT INTO library (user_id, manhwa_id, status, current_chapter, favorite, score, notes, started_at, created_at, updated_at)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
-             ON DUPLICATE KEY UPDATE 
-                status = VALUES(status),
-                current_chapter = VALUES(current_chapter),
-                favorite = VALUES(favorite),
-                score = VALUES(score),
-                notes = VALUES(notes),
-                updated_at = NOW()"
+             ON DUPLICATE KEY UPDATE $onDuplicate"
         );
         
         $stmt->execute([
@@ -30,7 +28,7 @@ class Library
             $manhwaId,
             $data['status'] ?? 'PENDIENTE',
             $data['current_chapter'] ?? 0,
-            $data['favorite'] ?? false,
+            (int)($data['favorite'] ?? false),
             $data['score'] ?? null,
             $data['notes'] ?? null,
             $data['started_at'] ?? null,
@@ -45,9 +43,12 @@ class Library
         $where = ["l.user_id = ?"];
         $params = [$userId];
 
+        // Status filter - support multiple statuses
         if (!empty($filters['status'])) {
-            $where[] = "l.status = ?";
-            $params[] = $filters['status'];
+            $statuses = is_array($filters['status']) ? $filters['status'] : [$filters['status']];
+            $placeholders = implode(',', array_fill(0, count($statuses), '?'));
+            $where[] = "l.status IN ($placeholders)";
+            $params = array_merge($params, $statuses);
         }
         if (!empty($filters['favorite'])) {
             $where[] = "l.favorite = 1";
@@ -59,6 +60,44 @@ class Library
             $params[] = $search;
             $params[] = $search;
         }
+        // Tags filter
+        if (!empty($filters['tags'])) {
+            $tags = is_array($filters['tags']) ? $filters['tags'] : [$filters['tags']];
+            $tagConditions = [];
+            foreach ($tags as $tag) {
+                $tagConditions[] = "JSON_CONTAINS(m.tags, ?)";
+                $params[] = json_encode($tag);
+            }
+            $where[] = "(" . implode(' OR ', $tagConditions) . ")";
+        }
+        // Year filter (start year from manhwa)
+        if (!empty($filters['year_min'])) {
+            $where[] = "YEAR(m.start_date) >= ?";
+            $params[] = (int)$filters['year_min'];
+        }
+        if (!empty($filters['year_max'])) {
+            $where[] = "YEAR(m.start_date) <= ?";
+            $params[] = (int)$filters['year_max'];
+        }
+        // Score filter
+        if (!empty($filters['score_min'])) {
+            $where[] = "m.average_score >= ?";
+            $params[] = (int)$filters['score_min'];
+        }
+        if (!empty($filters['score_max'])) {
+            $where[] = "m.average_score <= ?";
+            $params[] = (int)$filters['score_max'];
+        }
+        // Format filter
+        if (!empty($filters['format'])) {
+            $where[] = "m.format = ?";
+            $params[] = $filters['format'];
+        }
+        // User score filter
+        if (!empty($filters['user_score_min'])) {
+            $where[] = "l.score >= ?";
+            $params[] = (float)$filters['user_score_min'];
+        }
 
         $orderBy = 'l.updated_at DESC';
         if (!empty($filters['sort'])) {
@@ -69,13 +108,15 @@ class Library
                 'title_desc' => 'm.title DESC',
                 'progress_desc' => 'l.current_chapter DESC',
                 'score_desc' => 'l.score DESC',
+                'score_asc' => 'l.score ASC',
+                'started_desc' => 'l.started_at DESC',
             ];
             $orderBy = $sortMap[$filters['sort']] ?? $orderBy;
         }
 
         $whereClause = implode(' AND ', $where);
         
-        $sql = "SELECT l.*, m.* FROM library l
+        $sql = "SELECT l.*, m.id as id, m.title, m.title_english, m.title_romaji, m.title_native, m.description, m.cover_image, m.banner_image, m.genres, m.tags, m.status as manhwa_status, m.format, m.chapters, m.volumes, m.start_date, m.end_date, m.average_score, m.popularity, m.favourites, m.is_adult, m.anilist_id, m.mangadex_id FROM library l
                 JOIN manhwas m ON l.manhwa_id = m.id
                 WHERE $whereClause
                 ORDER BY $orderBy
@@ -98,7 +139,7 @@ class Library
     public function getEntry(int $userId, int $manhwaId): ?array
     {
         $stmt = $this->db->prepare(
-            "SELECT l.*, m.* FROM library l JOIN manhwas m ON l.manhwa_id = m.id WHERE l.user_id = ? AND l.manhwa_id = ?"
+            "SELECT l.*, m.id as id, m.title, m.title_english, m.title_romaji, m.title_native, m.description, m.cover_image, m.banner_image, m.genres, m.tags, m.status as manhwa_status, m.format, m.chapters, m.volumes, m.start_date, m.end_date, m.average_score, m.popularity, m.favourites, m.is_adult, m.anilist_id, m.mangadex_id FROM library l JOIN manhwas m ON l.manhwa_id = m.id WHERE l.user_id = ? AND l.manhwa_id = ?"
         );
         $stmt->execute([$userId, $manhwaId]);
         return $stmt->fetch() ?: null;
@@ -108,7 +149,7 @@ class Library
     {
         $allowed = ['status', 'current_chapter', 'favorite', 'score', 'notes', 'started_at', 'finished_at'];
         $fields = [];
-        $values = [$userId, $manhwaId];
+        $values = [];
 
         foreach ($allowed as $field) {
             if (isset($data[$field])) {
@@ -119,6 +160,8 @@ class Library
         if (empty($fields)) return false;
 
         $fields[] = "updated_at = NOW()";
+        $values[] = $userId;
+        $values[] = $manhwaId;
         
         $stmt = $this->db->prepare(
             "UPDATE library SET " . implode(', ', $fields) . " WHERE user_id = ? AND manhwa_id = ?"
@@ -126,10 +169,11 @@ class Library
         return $stmt->execute($values);
     }
 
-    public function updateProgress(int $userId, int $manhwaId, int $chapter): bool
+    public function updateProgress(int $userId, int $manhwaId, float $chapter, bool $onlyAdvance = false): bool
     {
+        $progress = $onlyAdvance ? 'GREATEST(COALESCE(current_chapter, 0), ?)' : '?';
         $stmt = $this->db->prepare(
-            "UPDATE library SET current_chapter = ?, updated_at = NOW() WHERE user_id = ? AND manhwa_id = ?"
+            "UPDATE library SET current_chapter = $progress, updated_at = NOW() WHERE user_id = ? AND manhwa_id = ?"
         );
         return $stmt->execute([$chapter, $userId, $manhwaId]);
     }
@@ -169,7 +213,7 @@ class Library
     public function getContinueReading(int $userId, int $limit = 4): array
     {
         $stmt = $this->db->prepare(
-            "SELECT l.*, m.* FROM library l
+            "SELECT l.*, m.id as id, m.title, m.title_english, m.title_romaji, m.cover_image, m.status as manhwa_status, m.chapters FROM library l
              JOIN manhwas m ON l.manhwa_id = m.id
              WHERE l.user_id = ? AND l.status = 'LEYENDO'
              ORDER BY l.updated_at DESC LIMIT ?"
@@ -181,7 +225,7 @@ class Library
     public function getFavorites(int $userId, int $limit = 4): array
     {
         $stmt = $this->db->prepare(
-            "SELECT l.*, m.* FROM library l
+            "SELECT l.*, m.id as id, m.title, m.title_english, m.title_romaji, m.cover_image, m.status as manhwa_status FROM library l
              JOIN manhwas m ON l.manhwa_id = m.id
              WHERE l.user_id = ? AND l.favorite = 1
              ORDER BY l.updated_at DESC LIMIT ?"

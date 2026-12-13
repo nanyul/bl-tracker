@@ -34,8 +34,8 @@ class ManhwaController extends BaseController
             };
 
             $filters = [
-                'genres' => $normalizeList($_GET['genres'] ?? []),
-                'tags' => $normalizeList($_GET['tags'] ?? []),
+                'genres' => $normalizeList($_GET['genres'] ?? null) ?: null,
+                'tags' => $normalizeList($_GET['tags'] ?? null) ?: null,
                 'status' => $_GET['status'] ?? '',
                 'sort' => $_GET['sort'] ?? 'POPULARITY_DESC',
             ];
@@ -61,6 +61,7 @@ class ManhwaController extends BaseController
                 $localResult = $this->manhwaModel->search($query, $page, $perPage, $filters);
                 $this->success([
                     'data' => $localResult['items'],
+                    'source' => 'local',
                     'pagination' => [
                         'current_page' => $page,
                         'per_page' => $perPage,
@@ -166,6 +167,45 @@ class ManhwaController extends BaseController
         }
     }
 
+    public function getOrCreateFromMangaDex(): void
+    {
+        $input = $this->getInput();
+        $mangadexId = trim($input['mangadex_id'] ?? '');
+        
+        if (!$mangadexId) {
+            $this->error('MangaDex ID requerido', 400);
+        }
+
+        // Buscar en BD por MangaDex ID
+        $manhwa = $this->manhwaModel->findByMangaDexId($mangadexId);
+        
+        if ($manhwa) {
+            $this->success($manhwa);
+            return;
+        }
+
+        // Obtener de MangaDex API
+        try {
+            $media = $this->mangadex->getMangaById($mangadexId);
+            
+            if (!$media) {
+                $this->error('Obra no encontrada en MangaDex', 404);
+            }
+
+            $data = $this->mangadex->formatForStorage($media);
+            $newId = $this->manhwaModel->create($data);
+            $manhwa = $this->manhwaModel->findById($newId);
+
+            // Sincronizar capítulos
+            $this->syncChapters($newId, $mangadexId);
+            $manhwa = $this->manhwaModel->findById($newId);
+
+            $this->success($manhwa);
+        } catch (Exception $e) {
+            $this->error('Error al crear obra desde MangaDex: ' . $e->getMessage(), 500);
+        }
+    }
+
     private function linkMangaDex(array &$manhwa): void
     {
         if ($manhwa['mangadex_id']) return;
@@ -191,14 +231,13 @@ class ManhwaController extends BaseController
     private function syncChapters(int $manhwaId, string $mangadexId): void
     {
         try {
-            $result = $this->mangadex->getChapters($mangadexId);
+            $result = $this->mangadex->getAllChapters($mangadexId, ['language' => ['es-la', 'es', 'en']]);
             $chapters = $this->mangadex->formatChaptersForStorage($result['data'] ?? []);
             
             if (!empty($chapters)) {
                 require_once __DIR__ . '/../models/Chapter.php';
                 $chapterModel = new Chapter();
-                $chapterModel->deleteByManhwaId($manhwaId);
-                $chapterModel->bulkCreate($manhwaId, $chapters);
+                $chapterModel->replaceAll($manhwaId, $chapters);
             }
         } catch (Exception $e) {
             error_log("Chapter sync failed: " . $e->getMessage());

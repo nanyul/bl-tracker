@@ -9,6 +9,7 @@ class MangaDexService
     private array $headers;
     private string $token = '';
     private int $tokenExpires = 0;
+    private bool $authAttempted = false;
 
     public function __construct()
     {
@@ -85,6 +86,12 @@ class MangaDexService
             return; // Sin credenciales, solo acceso público
         }
 
+        // Prevent infinite retry loop
+        if ($this->authAttempted && !$this->token) {
+            return;
+        }
+        $this->authAttempted = true;
+
         try {
             $result = $this->request('POST', '/auth/login', [
                 'grant_type' => 'password',
@@ -96,6 +103,8 @@ class MangaDexService
             $this->tokenExpires = time() + ($result['token']['expires_in'] ?? 3600);
         } catch (Exception $e) {
             error_log("MangaDex auth failed: " . $e->getMessage());
+            $this->token = '';
+            $this->tokenExpires = 0;
         }
     }
 
@@ -140,27 +149,37 @@ class MangaDexService
 
     public function getChapters(string $mangaId, array $options = []): array
     {
-        $params = [
-            'manga' => $mangaId,
-            'limit' => $options['limit'] ?? 500,
-            'offset' => $options['offset'] ?? 0,
-            'translatedLanguage[]' => $options['language'] ?? ['es', 'en'],
-            'order[chapter]' => 'asc',
-            'includes[]' => ['scanlation_group', 'user'],
-        ];
-
-        if (!empty($options['chapter'])) {
-            $params['chapter'] = $options['chapter'];
+        $languages = $options['language'] ?? ['es-la', 'es', 'en'];
+        $scalars = ['manga' => $mangaId, 'limit' => min($options['limit'] ?? 100, 100), 'offset' => $options['offset'] ?? 0, 'order[chapter]' => 'asc'];
+        if (!empty($options['chapter'])) $scalars['chapter'] = $options['chapter'];
+        $queryString = $this->buildQuery($scalars, ['translatedLanguage' => $languages, 'includes' => ['scanlation_group', 'user']]);
+        $result = $this->request('GET', "/chapter?$queryString");
+        // Fallback: si no hay resultados en es-la/es/en, probar solo en inglés u otros idiomas
+        if (empty($result['data']) && $languages !== ['en']) {
+            $fallbackQuery = $this->buildQuery($scalars, ['translatedLanguage' => ['en'], 'includes' => ['scanlation_group', 'user']]);
+            $fallback = $this->request('GET', "/chapter?$fallbackQuery");
+            if (!empty($fallback['data'])) return $fallback;
         }
+        return $result;
+    }
 
-        $scalars = ['manga' => $mangaId, 'limit' => $params['limit'], 'offset' => $params['offset'], 'order[chapter]' => 'asc'];
-        if (!empty($params['chapter'])) $scalars['chapter'] = $params['chapter'];
-
-        $queryString = $this->buildQuery(
-            $scalars,
-            ['translatedLanguage' => $options['language'] ?? ['es', 'en'], 'includes' => ['scanlation_group', 'user']]
-        );
-        return $this->request('GET', "/chapter?$queryString");
+    public function getAllChapters(string $mangaId, array $options = []): array
+    {
+        $all = [];
+        $offset = 0;
+        $limit = 100;
+        do {
+            $page = $this->getChapters($mangaId, array_merge($options, ['limit' => $limit, 'offset' => $offset]));
+            $data = $page['data'] ?? [];
+            $all = array_merge($all, $data);
+            $total = $page['total'] ?? count($data);
+            $offset += $limit;
+            if (count($data) < $limit) break;
+            if ($offset >= $total) break;
+            // Seguridad: máximo 500 capítulos por obra
+            if (count($all) >= 500) break;
+        } while (true);
+        return ['data' => $all, 'total' => count($all)];
     }
 
     public function getChapterPages(string $chapterId): array
@@ -176,6 +195,55 @@ class MangaDexService
         if (!$fileName) return null;
         
         return "https://uploads.mangadex.org/covers/$mangaId/$fileName";
+    }
+
+    public function formatForStorage(array $media): array
+    {
+        $attrs = $media['attributes'] ?? [];
+        $coverArt = null;
+        foreach ($media['relationships'] ?? [] as $rel) {
+            if ($rel['type'] === 'cover_art') {
+                $coverArt = $rel;
+                break;
+            }
+        }
+        
+        $coverUrl = $this->getCoverUrl($media['id'], $coverArt);
+        
+        $tags = [];
+        foreach ($attrs['tags'] ?? [] as $tag) {
+            if (!$tag['attributes']['isAdult'] ?? false) {
+                $tags[] = $tag['attributes']['name']['en'] ?? '';
+            }
+        }
+
+        return [
+            'mangadex_id' => $media['id'],
+            'title' => $attrs['title']['en'] ?? $attrs['title']['ja-ro'] ?? '',
+            'title_english' => $attrs['title']['en'] ?? null,
+            'title_romaji' => $attrs['title']['ja-ro'] ?? null,
+            'title_native' => $attrs['title']['ja'] ?? null,
+            'description' => $attrs['description']['en'] ?? '',
+            'cover_image' => $coverUrl,
+            'banner_image' => null,
+            'genres' => json_encode(array_values(array_filter(array_unique($attrs['genres'] ?? [])))),
+            'tags' => json_encode(array_values(array_filter(array_unique($tags)))),
+            'status' => $attrs['status'] ?? 'UNKNOWN',
+            'format' => 'MANGA',
+            'source' => 'MangaDex',
+            'chapters' => null,
+            'volumes' => null,
+            'start_date' => null,
+            'end_date' => null,
+            'season' => null,
+            'season_year' => null,
+            'country_of_origin' => 'JP',
+            'is_licensed' => false,
+            'is_adult' => $attrs['contentRating'] === 'erotica' || $attrs['contentRating'] === 'pornographic',
+            'average_score' => null,
+            'popularity' => $attrs['followedCount'] ?? 0,
+            'favourites' => 0,
+        ];
     }
 
     public function formatChaptersForStorage(array $chaptersData): array

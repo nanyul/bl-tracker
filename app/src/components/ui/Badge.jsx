@@ -12,7 +12,7 @@ export function Badge({ className, children, variant = 'default', ...props }) {
     reReading: 'badge-re-reading',
     rose: 'bg-bl-rose/10 text-bl-roseDark',
     sage: 'bg-bl-sage/10 text-bl-sageDark',
-    butter: 'bg-bl-butter/50 text-amber-700',
+    butter: 'bg-[#EEEFE8] text-[#8A7A6A] border border-[#C9B297]/20',
   }
 
   return (

@@ -56,23 +56,23 @@ export function Modal({
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
           transition={{ type: 'spring', damping: 25, stiffness: 300 }}
           className={cn(
-            'w-full bg-white rounded-2xl shadow-elevated overflow-hidden',
+            'w-full bg-bl-cream dark:bg-gray-900 rounded-2xl shadow-elevated overflow-hidden border border-bl-sand/20 dark:border-gray-700',
             sizes[size],
             className
           )}
           onClick={(e) => e.stopPropagation()}
         >
           {(title || showClose) && (
-            <div className="flex items-center justify-between px-6 py-4 border-b border-bl-sand/20">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-bl-sand/20 dark:border-gray-700">
               {title && (
-                <h2 id="modal-title" className="text-xl font-display font-semibold text-gray-900">
+                <h2 id="modal-title" className="text-xl font-display font-semibold text-gray-900 dark:text-gray-100">
                   {title}
                 </h2>
               )}
               {showClose && (
                 <button
                   onClick={onClose}
-                  className="p-2 rounded-xl text-bl-sand hover:bg-bl-sand/10 transition-colors"
+                  className="p-2 rounded-xl text-bl-sand dark:text-gray-400 hover:bg-bl-sand/10 dark:hover:bg-gray-800 transition-colors"
                   aria-label="Cerrar"
                 >
                   <X className="w-5 h-5" />
@@ -104,7 +104,7 @@ export function ConfirmModal({
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={title} size="sm">
       <div className="px-6 py-4 text-center">
-        <p className="text-gray-600 mb-6">{message}</p>
+        <p className="text-gray-600 dark:text-gray-400 mb-6">{message}</p>
         <div className="flex gap-3 justify-center">
           <Button variant="ghost" onClick={onClose} disabled={isLoading}>
             {cancelText}

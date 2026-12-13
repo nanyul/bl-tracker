@@ -1,5 +1,5 @@
 import { cn } from '../../utils/helpers'
-import { Card } from './Card'
+import { Card, CardContent } from './Card'
 
 export function Skeleton({ className, ...props }) {
   return (
@@ -11,7 +11,7 @@ export function ManhwaCardSkeleton() {
   return (
     <div className="card h-full">
       <Skeleton className="aspect-[2/3] w-full" />
-      <div className="p-4 space-y-3">
+      <CardContent className="space-y-3">
         <Skeleton className="h-6 w-3/4" />
         <Skeleton className="h-4 w-1/2" />
         <div className="flex gap-2">
@@ -22,7 +22,7 @@ export function ManhwaCardSkeleton() {
           <Skeleton className="h-8 w-24 rounded-xl" />
           <Skeleton className="h-8 w-24 rounded-xl" />
         </div>
-      </div>
+      </CardContent>
     </div>
   )
 }
@@ -32,8 +32,10 @@ export function DashboardStatsSkeleton() {
     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
       {[1, 2, 3, 4].map((i) => (
         <Card key={i} className="p-6 text-center">
-          <Skeleton className="h-10 w-20 mx-auto mb-2 rounded-xl" />
-          <Skeleton className="h-4 w-24 mx-auto rounded-xl" />
+          <CardContent>
+            <Skeleton className="h-10 w-20 mx-auto mb-2 rounded-xl" />
+            <Skeleton className="h-4 w-24 mx-auto rounded-xl" />
+          </CardContent>
         </Card>
       ))}
     </div>
@@ -54,7 +56,7 @@ export function ChapterListSkeleton({ count = 10 }) {
   return (
     <div className="space-y-2">
       {Array.from({ length: count }).map((_, i) => (
-        <div key={i} className="flex items-center justify-between p-3 bg-white rounded-xl border border-bl-sand/20">
+        <div key={i} className="flex items-center justify-between p-3 bg-bl-cream dark:bg-gray-800 rounded-xl border border-bl-sand/20 dark:border-gray-700">
           <div className="flex items-center gap-3">
             <Skeleton className="h-5 w-16 rounded" />
             <Skeleton className="h-4 w-32 rounded" />
@@ -70,7 +72,7 @@ export function SearchResultsSkeleton({ count = 5 }) {
   return (
     <div className="space-y-4">
       {Array.from({ length: count }).map((_, i) => (
-        <div key={i} className="flex gap-4 p-4 bg-white rounded-xl border border-bl-sand/20">
+        <div key={i} className="flex gap-4 p-4 bg-bl-cream dark:bg-gray-800 rounded-xl border border-bl-sand/20 dark:border-gray-700">
           <Skeleton className="w-20 h-28 rounded-lg shrink-0" />
           <div className="flex-1 space-y-3">
             <Skeleton className="h-6 w-1/3" />
