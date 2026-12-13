@@ -163,8 +163,9 @@ class ZonaTmoService
         };
     }
 
-    private function titleFromPath(string $path): string
+    public function titleFromPath(string $path): string
     {
-        return ucfirst(str_replace('-', ' ', preg_replace('/-p\d+$/', '', basename($path))));
+        $slug = preg_replace('/-(?:p\d+|(?=[A-Za-z0-9]*[A-Z])(?=[A-Za-z0-9]*\d)[A-Za-z0-9]{5,})$/', '', basename($path));
+        return ucfirst(str_replace('-', ' ', $slug));
     }
 }

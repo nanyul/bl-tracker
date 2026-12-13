@@ -45,15 +45,20 @@ class ZonaTmoController extends BaseController
             $this->error('El enlace debe corresponder a una ficha de ZonaTMO.', 400);
         }
         $saved = (new Manhwa())->findByZonaTmoId($work['zonatmo_id']);
+        $source = new ZonaTmoService();
         try {
-            $details = (new ZonaTmoService())->getWork($work);
+            $details = $source->getWork($work);
             $this->success($details + ($saved ?? []));
         } catch (RuntimeException $error) {
             error_log($error->getMessage());
             if ($saved) {
                 $this->success($saved + ['external_chapters' => [], 'source_unavailable' => true]);
             }
-            $this->error('No se pudo cargar la ficha de ZonaTMO.', 502);
+            $this->success($work + [
+                'title' => $source->titleFromPath($work['zonatmo_path']),
+                'source_unavailable' => true,
+                'external_chapters' => [],
+            ]);
         }
     }
 }

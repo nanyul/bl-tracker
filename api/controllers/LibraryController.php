@@ -150,11 +150,18 @@ class LibraryController extends BaseController
         $saved = $manhwas->findByZonaTmoId($work['zonatmo_id']);
         if ($saved) return (int)$saved['id'];
 
+        $title = trim(is_string($input['title'] ?? null) ? $input['title'] : '');
+        if (($input['zonatmo_link_only'] ?? false) === true) {
+            if ($title === '' || mb_strlen($title) > 255) {
+                $this->error('Escribe un título de hasta 255 caracteres para guardar el enlace.', 400);
+            }
+            return $manhwas->saveZonaTmoWork($work + ['title' => $title]);
+        }
+
         try {
             $details = (new ZonaTmoService())->getWork($work);
         } catch (RuntimeException $error) {
             error_log($error->getMessage());
-            $title = trim(is_string($input['title'] ?? null) ? $input['title'] : '');
             if ($title === '' || mb_strlen($title) > 255) {
                 $this->error('Escribe el título para guardar el enlace de ZonaTMO.', 502);
             }

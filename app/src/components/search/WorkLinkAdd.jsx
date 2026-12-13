@@ -28,6 +28,8 @@ const linkSources = {
     save: (work) => libraryService.addToLibrary({
       zonatmo_path: work.zonatmo_path,
       title: work.title,
+      zonatmo_link_only: Boolean(work.source_unavailable),
+      preserve_progress: true,
     }),
   },
   newcatharsis: {
@@ -75,6 +77,9 @@ export function WorkLinkAdd({ source }) {
         const preview = await provider.preview(url.trim())
         if (!preview?.title?.trim()) throw new Error('La fuente no devolvió los datos de la obra.')
         setWork(preview)
+        if (source === 'zonatmo' && preview.source_unavailable && !preview.id) {
+          setManualTitle(preview.title)
+        }
       }
     } catch (error) {
       if (source === 'zonatmo' && error.response?.status === 502) {
@@ -92,7 +97,9 @@ export function WorkLinkAdd({ source }) {
     setSaving(true)
     setError('')
     try {
-      const entry = await provider.save(work)
+      const entry = await provider.save(manualTitle === null ? work : {
+        ...work, title: manualTitle.trim(), source_unavailable: true,
+      })
       navigate(`/manhwa/${entry.manhwa_id}`)
     } catch (error) {
       setError(error.response?.data?.message || 'No se pudo añadir la obra a tu biblioteca.')
@@ -134,7 +141,6 @@ export function WorkLinkAdd({ source }) {
           disabled={loading || saving}
           onChange={(event) => {
             setManualTitle(event.target.value)
-            setWork(null)
           }}
         />}
         <Button type="submit" isLoading={loading} disabled={!url.trim() || manualTitle?.trim() === '' || saving} className="shrink-0 whitespace-nowrap">
@@ -152,11 +158,14 @@ export function WorkLinkAdd({ source }) {
             </div>
           )}
           <div className="min-w-0">
-            <h3 className="font-semibold text-gray-900 dark:text-gray-100">{work.title}</h3>
-            {(work.external_chapters?.length ?? work.chapters) != null && (
+            <h3 className="font-semibold text-gray-900 dark:text-gray-100">{manualTitle ?? work.title}</h3>
+            {work.source_unavailable && (
+              <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">Puedes guardar el enlace. La portada y los capítulos dependen de ZonaTMO.</p>
+            )}
+            {!work.source_unavailable && (work.external_chapters?.length ?? work.chapters) != null && (
               <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">{work.external_chapters?.length ?? work.chapters} capítulos</p>
             )}
-            <Button type="button" size="sm" isLoading={saving} onClick={saveWork} className="mt-3">
+            <Button type="button" size="sm" isLoading={saving} disabled={loading || manualTitle?.trim() === ''} onClick={saveWork} className="mt-3">
               Guardar en biblioteca
             </Button>
           </div>
