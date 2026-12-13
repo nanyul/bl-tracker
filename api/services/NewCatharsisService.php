@@ -48,10 +48,11 @@ class NewCatharsisService
             throw new Exception('Slug inválido. Usa solo minúsculas, números y guiones.');
         }
 
-        $data = $this->request("/api/mangas/{$slug}");
+        $data = $this->request("/api/mangas/{$slug}", true);
 
         return [
-            'slug'         => $slug,
+            'slug'         => is_string($data['slug'] ?? null) && self::isValidSlug($data['slug']) ? $data['slug'] : $slug,
+            'id'           => $data['id'] ?? null,
             'titulo'       => $data['nombre'] ?? null,
             'descripcion'  => $data['descripcion'] ?? null,
             'portada_uuid' => $data['portada_url'] ?? null,
@@ -194,14 +195,14 @@ class NewCatharsisService
         return is_array($payload) ? ($payload['f'] ?? null) : null;
     }
 
-    private function request(string $path): array
+    private function request(string $path, bool $public = false): array
     {
         $ch = curl_init($this->baseUrl . $path);
         curl_setopt_array($ch, [
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_TIMEOUT => $this->timeout,
             CURLOPT_SSL_VERIFYPEER => true,
-            CURLOPT_HTTPHEADER => [
+            CURLOPT_HTTPHEADER => $public ? ['Accept: application/json'] : [
                 'Accept: application/json',
                 'System: catharsis',
                 'X-FK-Sistema: 3',

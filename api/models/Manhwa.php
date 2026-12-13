@@ -58,6 +58,31 @@ class Manhwa
         return $row ? $this->formatRow($row) : null;
     }
 
+    public function findCatharsisWork(string $slug, string $identifier): ?array
+    {
+        $stmt = $this->db->prepare(
+            "SELECT * FROM manhwas WHERE catharsis_ref = ?
+             OR (source_provider = 'newcatharsis' AND source_slug IN (?, ?))
+             ORDER BY id LIMIT 1"
+        );
+        $stmt->execute([$identifier, $slug, $identifier]);
+        $row = $stmt->fetch();
+        return $row ? $this->formatRow($row) : null;
+    }
+
+    public function saveCatharsisWork(array $work, string $identifier): int
+    {
+        $stmt = $this->db->prepare(
+            "INSERT INTO manhwas (source_provider, source_slug, catharsis_ref, title, description, cover_image, chapters, status, is_adult)
+             VALUES ('newcatharsis', ?, ?, ?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE id = LAST_INSERT_ID(id)"
+        );
+        $stmt->execute([
+            $work['source_slug'], $identifier, mb_substr($work['title'], 0, 255),
+            $work['description'], $work['cover_image'], $work['chapters'], $work['status'], $work['is_adult'],
+        ]);
+        return (int)$this->db->lastInsertId();
+    }
+
     public function findByLectorMangasSlug(string $slug): ?array
     {
         $stmt = $this->db->prepare('SELECT * FROM manhwas WHERE lector_mangas_slug = ?');

@@ -41,6 +41,9 @@ try {
             zonatmo_id VARCHAR(18) UNIQUE,
             zonatmo_path VARCHAR(255),
             lector_mangas_slug VARCHAR(180) UNIQUE,
+            source_provider VARCHAR(20),
+            source_slug VARCHAR(255),
+            catharsis_ref VARCHAR(255) UNIQUE,
             title VARCHAR(255) NOT NULL,
             title_english VARCHAR(255),
             title_romaji VARCHAR(255),
@@ -82,6 +85,11 @@ try {
     }
     if (!$db->query("SHOW COLUMNS FROM manhwas LIKE 'lector_mangas_slug'")->fetch()) {
         $db->exec("ALTER TABLE manhwas ADD lector_mangas_slug VARCHAR(180) UNIQUE");
+    }
+    foreach (['source_provider' => 'VARCHAR(20)', 'source_slug' => 'VARCHAR(255)', 'catharsis_ref' => 'VARCHAR(255) UNIQUE'] as $column => $type) {
+        if (!$db->query("SHOW COLUMNS FROM manhwas LIKE '$column'")->fetch()) {
+            $db->exec("ALTER TABLE manhwas ADD $column $type");
+        }
     }
 
     // Tabla library

@@ -5,6 +5,7 @@ import { Search as SearchIcon, ChevronDown, Filter, Grid, Link2, Sparkles } from
 import { Button } from '../components/ui/Button'
 import { Input } from '../components/ui/Input'
 import { SearchBar } from '../components/search/SearchBar'
+import { NewcatharsisAdd } from '../components/search/NewcatharsisAdd'
 import { SearchFilters } from '../components/search/SearchFilters'
 import { SearchResults, SearchPageHeader } from '../components/search/SearchResults'
 import { lectorMangasService, libraryService, manhwaService, zonaTmoService } from '../services/api'
@@ -15,6 +16,7 @@ const searchSources = [
   { value: 'anilist', label: 'AniList' },
   { value: 'zonatmo', label: 'ZonaTMO' },
   { value: 'lector-mangas', label: 'Lector Mangas' },
+  { value: 'newcatharsis', label: 'Catharsis' },
 ]
 
 const isUrl = (value) => /^https?:\/\//i.test(value.trim())
@@ -194,7 +196,7 @@ export function Search() {
                   if (value === source) return
                   setSource(value)
                   setShowFilters(false)
-                  const nextQuery = value === 'lector-mangas' || source === 'lector-mangas' ? '' : query
+                  const nextQuery = [value, source].some(item => item === 'lector-mangas' || item === 'newcatharsis') ? '' : query
                   search(nextQuery, true, filters, value)
                 }}
               >
@@ -203,15 +205,17 @@ export function Search() {
             ))}
           </div>
         </div>
-        <SearchBar 
+        {source !== 'newcatharsis' && <SearchBar
           key={source}
           onSearch={handleSearchSubmit}
           initialQuery={query}
           placeholder={source === 'lector-mangas' ? 'Escribe un título o pega un enlace'
             : source === 'zonatmo' ? 'Título de la obra en ZonaTMO' : 'Título, autor, género...'}
           showFilters={false}
-        />
+        />}
       </motion.div>
+
+      {source === 'newcatharsis' && <NewcatharsisAdd />}
 
       {source === 'zonatmo' && (
         <details className="card group mb-5">

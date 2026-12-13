@@ -13,6 +13,7 @@ require_once __DIR__ . '/../controllers/UserController.php';
 require_once __DIR__ . '/../controllers/ZonaTmoController.php';
 require_once __DIR__ . '/../controllers/RaventardController.php';
 require_once __DIR__ . '/../controllers/LectorMangasController.php';
+require_once __DIR__ . '/../controllers/CatharsisController.php';
 
 // CORS
 $config = require __DIR__ . '/../config/config.php';
@@ -63,6 +64,8 @@ $routes = [
     'GET /manhwa/tags' => [ManhwaController::class, 'getTags'],
     
     // ZonaTMO
+    'GET /manhwa/preview-newcatharsis' => [CatharsisController::class, 'preview'],
+    'POST /manhwa/from-newcatharsis' => [CatharsisController::class, 'importWork'],
     'GET /zonatmo/search' => [ZonaTmoController::class, 'search'],
     'GET /zonatmo/work' => [ZonaTmoController::class, 'getWork'],
     'GET /zonatmo/chapters/{upload_id}/pages' => [ZonaTmoController::class, 'getPages'],

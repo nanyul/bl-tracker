@@ -11,10 +11,15 @@ import { toast } from 'react-hot-toast'
  * Acepta el slug suelto o la URL completa de la obra y extrae el slug.
  */
 function extractSlug(input) {
-  const t = (input || '').trim()
-  if (!t) return ''
-  const m = t.match(/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/i)
-  return m ? m[1].toLowerCase() : t.toLowerCase()
+  const value = input.trim()
+  if (/^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(value)) return value.toLowerCase()
+  try {
+    const url = new URL(value)
+    if (url.origin !== 'https://newcatharsis.dig-it.info' || url.username || url.password) return ''
+    return url.pathname.match(/^\/manga\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/i)?.[1].toLowerCase() ?? ''
+  } catch {
+    return ''
+  }
 }
 
 export function NewcatharsisAdd() {
@@ -51,11 +56,11 @@ export function NewcatharsisAdd() {
       navigate(`/manhwa/${existing.id}`)
       return
     }
-    const slug = extractSlug(raw)
+    const slug = preview?.slug
     setCreating(true)
     try {
       const manhwa = await manhwaService.getOrCreateFromNewcatharsis(slug)
-      toast.success('Obra añadida. Los capítulos se descargan al abrirlos.')
+      toast.success('Ficha añadida al catálogo')
       navigate(`/manhwa/${manhwa.id}`)
     } catch (error) {
       toast.error(error.response?.data?.message || error.data?.message || 'No se pudo añadir la obra')
