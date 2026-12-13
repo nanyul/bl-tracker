@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Minus, Plus, BookOpen, CheckCircle, AlertCircle, Check } from 'lucide-react'
+import { Minus, Plus, BookOpen, CheckCircle, AlertCircle, Check, ExternalLink } from 'lucide-react'
 import { Button } from '../ui/Button'
 import { Badge, StatusBadge } from '../ui/Badge'
 import { cn, getStatusLabel } from '../../utils/helpers'
@@ -183,7 +183,19 @@ export function ChapterList({ chapters = [], currentChapter, onChapterClick, onT
                 : 'bg-white dark:bg-gray-800 border-gray-100 dark:border-gray-700 hover:border-gray-200'
             )}
           >
-            {chapter.external_url ? (
+            {chapter.external_source === 'catharsis' && chapter.external_url ? (
+              <a
+                href={chapter.external_url}
+                target="_blank"
+                rel="noreferrer"
+                className="flex min-w-0 flex-1 items-center gap-3 text-left text-gray-900 dark:text-gray-100"
+                aria-label={`Abrir capítulo ${chapter.chapter_number} en Catharsis`}
+              >
+                {isRead && <CheckCircle aria-hidden="true" className="h-4 w-4 shrink-0" />}
+                <span className="flex-1 truncate text-sm font-semibold">{chapter.title || `Capítulo ${chapter.chapter_number}`}</span>
+                <ExternalLink aria-hidden="true" className="h-4 w-4 shrink-0 text-gray-500" />
+              </a>
+            ) : chapter.external_url ? (
               <button type="button" onClick={() => onChapterClick?.(chapter)} className="flex items-center gap-3 min-w-0 flex-1 text-left">
                 {chapterLabel}
               </button>

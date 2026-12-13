@@ -120,7 +120,13 @@ export function ManhwaDetail() {
         } catch {
           setChapterNotice(`No se pudieron cargar los capítulos de ${sourceName}.`)
         }
-      } else if (localId && manhwaRes.source_provider !== 'newcatharsis') {
+      } else if (localId && manhwaRes.source_provider === 'newcatharsis') {
+        try {
+          chaptersRes = await manhwaService.getCatharsisChapters(localId)
+        } catch {
+          setChapterNotice('No se pudieron cargar los capítulos de Catharsis. Puedes abrir la ficha original.')
+        }
+      } else if (localId) {
         chaptersRes = await chapterService.getChapters(localId).catch(() => [])
       }
       const loadedChapters = Array.isArray(chaptersRes) ? chaptersRes : (chaptersRes?.data || [])
@@ -343,7 +349,7 @@ export function ManhwaDetail() {
   const externalWorkSource = isCatharsis ? 'Catharsis' : manhwa.lector_mangas_slug ? 'Lector Mangas' : 'ZonaTMO'
   const hasRaventard = Number(manhwa.anilist_id) === 126297
   const raventardSelected = hasRaventard && activeTab === 'raventard'
-  const progressLimit = externalWorkUrl && !isCatharsis ? Number(chapters.at(-1)?.chapter_number || 0) : (totalChapters || chapters.length)
+  const progressLimit = externalWorkUrl ? Number(chapters.at(-1)?.chapter_number ?? totalChapters ?? 0) : (totalChapters || chapters.length)
 
   const statusColors = {
     RELEASING: 'bg-bl-sage/10 text-bl-sageDark border-bl-sage/30',
@@ -584,20 +590,20 @@ export function ManhwaDetail() {
                         isLoading={updating}
                         manhwaId={id}
                       />
-                      {!isCatharsis && <ChapterList
+                      <ChapterList
                         chapters={chapters}
                         currentChapter={libraryEntry.current_chapter || 0}
                         onChapterClick={handleOpenChapter}
                         onToggleRead={handleToggleRead}
                         checkedReads={checkedReads}
                         manhwaId={id}
-                      />}
-                      {!isCatharsis && <div className="mt-4 flex gap-2">
+                      />
+                      <div className="mt-4 flex gap-2">
                         <Button variant="outline" onClick={externalWorkUrl ? () => loadManhwa() : handleUpdateChapters} isLoading={updating}>
                           <RefreshCw className="w-4 h-4 mr-1" />
                           Buscar nuevos capítulos
                         </Button>
-                      </div>}
+                      </div>
                     </>
                   ) : (
                     <div className="text-center py-12 bg-gray-50 rounded-[24px]">

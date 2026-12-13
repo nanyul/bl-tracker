@@ -1,19 +1,22 @@
 # Build de dependencias PHP
-FROM composer:2 AS vendor
-WORKDIR /app
-COPY composer.json composer.lock ./
-RUN composer install --no-dev --optimize-autoloader --no-scripts --no-interaction
-
-# Runtime Apache + PHP para Render
-FROM php:8.2-apache
+FROM php:8.2-apache AS runtime
 RUN docker-php-ext-install pdo pdo_mysql \
     && a2enmod rewrite headers \
     && sed -ri 's!/var/www/html!/var/www/html/public!g' /etc/apache2/sites-available/000-default.conf \
     && printf '<Directory /var/www/html/public>\n\tAllowOverride All\n\tRequire all granted\n</Directory>\n' > /etc/apache2/conf-available/app.conf \
     && a2enconf app
 
-COPY --from=vendor /app/vendor /var/www/html/vendor
+FROM runtime AS vendor
+COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
+RUN apt-get update && apt-get install -y --no-install-recommends unzip && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY . .
+RUN COMPOSER_ALLOW_SUPERUSER=1 composer install --no-dev --optimize-autoloader --no-scripts --no-interaction \
+    && composer check-platform-reqs --no-dev
+
+FROM runtime
 COPY . /var/www/html/
+COPY --from=vendor /app/vendor /var/www/html/vendor
 RUN chown -R www-data:www-data /var/www/html
 
 EXPOSE 80

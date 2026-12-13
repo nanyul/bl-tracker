@@ -65,6 +65,10 @@ try {
             id INT AUTO_INCREMENT PRIMARY KEY,
             anilist_id INT UNIQUE,
             mangadex_id VARCHAR(36) UNIQUE,
+            zonatmo_id VARCHAR(18) UNIQUE,
+            zonatmo_path VARCHAR(255),
+            lector_mangas_slug VARCHAR(180) UNIQUE,
+            catharsis_ref VARCHAR(255) UNIQUE,
             title VARCHAR(255) NOT NULL,
             title_english VARCHAR(255),
             title_romaji VARCHAR(255),
@@ -171,6 +175,18 @@ try {
                 && strpos($msg, '1068') === false && strpos($msg, '8214') === false) {
                 throw $e;
             }
+        }
+    }
+    foreach ([
+        'zonatmo_id' => 'VARCHAR(18) UNIQUE',
+        'zonatmo_path' => 'VARCHAR(255)',
+        'lector_mangas_slug' => 'VARCHAR(180) UNIQUE',
+        'catharsis_ref' => 'VARCHAR(255) UNIQUE',
+    ] as $column => $definition) {
+        $exists = $db->query("SELECT 1 FROM information_schema.columns
+            WHERE table_schema = DATABASE() AND table_name = 'manhwas' AND column_name = '$column'")->fetchColumn();
+        if (!$exists) {
+            $db->exec("ALTER TABLE manhwas ADD COLUMN $column $definition");
         }
     }
     $db->exec("UPDATE manhwas SET source_provider = 'mangadex', source_slug = mangadex_id WHERE mangadex_id IS NOT NULL AND (source_provider IS NULL OR source_provider = '')");

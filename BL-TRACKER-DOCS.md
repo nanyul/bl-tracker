@@ -212,7 +212,7 @@ Vite reenvía `/api` al servidor PHP. Para usar otro servidor, configura `BL_API
 
 ### Buscar en ZonaTMO
 
-En **Buscar**, selecciona **ZonaTMO** como fuente. Puedes añadir una ficha a tu biblioteca y abrir un capítulo dentro del lector de BL Tracker cuando ZonaTMO entrega las imágenes. El lector incluye el enlace al capítulo original. Si la búsqueda falla, usa **Guardar desde un enlace de ZonaTMO** e indica el título para registrar la obra.
+En **Buscar**, selecciona **ZonaTMO**. Puedes buscar por título o pegar un enlace en el panel de la fuente. Pulsa **Vista previa** y después **Guardar en biblioteca**. Si ZonaTMO no responde, el panel admite un título manual. Cuando la fuente entrega imágenes, puedes leer los capítulos dentro de BL Tracker.
 
 ### Mercenario Norteño en Raventard
 
@@ -221,6 +221,12 @@ Busca **Mercenario Norteño** en AniList y abre la ficha de **Teenage Mercenary*
 ### Buscar en Lector Mangas
 
 En **Buscar**, selecciona **Lector Mangas** y escribe el título de una obra o pega la URL de una ficha o de un capítulo en `lector-mangas.lat`. Abre el resultado para añadirlo a tu biblioteca o leer sus capítulos. El lector incluye el enlace al capítulo original.
+
+Usa **Añadir desde un enlace de Lector Mangas** para ver la portada y los capítulos disponibles. Pulsa **Guardar en biblioteca** para añadir la obra directamente.
+
+### Capítulos de Catharsis
+
+En **Buscar → Catharsis**, pega el enlace de la ficha o escribe su ID. Pulsa **Vista previa** y después **Guardar en biblioteca**. BL Tracker muestra el listado público de capítulos en la obra guardada. Cada enlace abre el lector original de Catharsis y el progreso se registra desde la ficha de BL Tracker.
 
 
 ---

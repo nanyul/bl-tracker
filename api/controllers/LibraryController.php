@@ -119,7 +119,7 @@ class LibraryController extends BaseController
             'score' => $score,
             'notes' => $notes,
             'started_at' => $startedAt,
-        ], $importingZonaTmo || $importingLectorMangas);
+        ], $importingZonaTmo || $importingLectorMangas || ($input['preserve_progress'] ?? false) === true);
 
         $entry = $this->libraryModel->getEntry((int)$payload['user_id'], $manhwaId);
         $this->success($entry, 'Añadido a tu biblioteca', 201);

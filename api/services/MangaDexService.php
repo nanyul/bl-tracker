@@ -79,8 +79,8 @@ class MangaDexService
             return;
         }
 
-        $username = $_ENV['MANGADEX_USERNAME'] ?? '';
-        $password = $_ENV['MANGADEX_PASSWORD'] ?? '';
+        $username = bl_env('MANGADEX_USERNAME', '');
+        $password = bl_env('MANGADEX_PASSWORD', '');
         
         if (!$username || !$password) {
             return; // Sin credenciales, solo acceso público

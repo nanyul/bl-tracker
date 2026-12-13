@@ -18,7 +18,8 @@ require_once __DIR__ . '/../controllers/CatharsisController.php';
 // CORS
 $config = require __DIR__ . '/../config/config.php';
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
-if (in_array($origin, $config['cors']['allowed_origins'])) {
+header('Vary: Origin');
+if (in_array($origin, $config['cors']['allowed_origins'], true)) {
     header("Access-Control-Allow-Origin: $origin");
     header('Access-Control-Allow-Credentials: true');
 }
@@ -66,6 +67,7 @@ $routes = [
     // ZonaTMO
     'GET /manhwa/preview-newcatharsis' => [CatharsisController::class, 'preview'],
     'POST /manhwa/from-newcatharsis' => [CatharsisController::class, 'importWork'],
+    'GET /catharsis/works/{id}/chapters' => [CatharsisController::class, 'chapters'],
     'GET /zonatmo/search' => [ZonaTmoController::class, 'search'],
     'GET /zonatmo/work' => [ZonaTmoController::class, 'getWork'],
     'GET /zonatmo/chapters/{upload_id}/pages' => [ZonaTmoController::class, 'getPages'],

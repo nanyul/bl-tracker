@@ -6,6 +6,22 @@ require_once __DIR__ . '/../services/NewCatharsisService.php';
 
 class CatharsisController extends BaseController
 {
+    public function chapters(): void
+    {
+        (new AuthMiddleware())->requireAuth();
+        $work = (new Manhwa())->findById((int)($_GET['id'] ?? 0));
+        if (($work['source_provider'] ?? null) !== 'newcatharsis' || empty($work['source_slug'])) {
+            $this->error('No se encontró la ficha de Catharsis.', 404);
+        }
+        try {
+            $chapters = (new NewCatharsisService())->getPublicChapters($work['source_slug']);
+            $this->success(['chapters' => $chapters]);
+        } catch (Exception $error) {
+            error_log($error->getMessage());
+            $this->error('No se pudo consultar la lista pública de capítulos de Catharsis.', 502);
+        }
+    }
+
     public function preview(): void
     {
         $this->resolve($_GET['slug'] ?? null, false);

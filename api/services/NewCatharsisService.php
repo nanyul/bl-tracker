@@ -35,7 +35,7 @@ class NewCatharsisService
      */
     public static function isValidSlug(string $slug): bool
     {
-        return (bool)preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug);
+        return (bool)preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/D', $slug);
     }
 
     /**
@@ -64,6 +64,41 @@ class NewCatharsisService
             'scan'         => $data['fk_scans']['nombre'] ?? null,
             'nsfw'         => $data['nsfw'] ?? false,
         ];
+    }
+
+    public function getPublicChapters(string $slug): array
+    {
+        if (!self::isValidSlug($slug)) throw new InvalidArgumentException('Identificador de Catharsis inválido.');
+        return $this->formatPublicChapters($this->request('/api/mangas/' . $slug, true));
+    }
+
+    public function formatPublicChapters(array $work): array
+    {
+        $workId = filter_var($work['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if (!$workId || !is_array($work['capitulos'] ?? null)) {
+            throw new RuntimeException('Catharsis no devolvió una lista de capítulos válida.');
+        }
+
+        $chapters = [];
+        foreach ($work['capitulos'] as $chapter) {
+            if (!is_array($chapter)) continue;
+            $number = $chapter['numero'] ?? null;
+            if ((!is_int($number) && !is_float($number) && !is_string($number))
+                || !preg_match('/^\d{1,4}(?:\.\d{1,2})?$/D', (string)$number)) {
+                continue;
+            }
+            $number = (string)(float)$number;
+            $chapters[$number] = [
+                'id' => 'catharsis:' . $workId . ':' . $number,
+                'chapter_number' => (float)$number,
+                'title' => is_string($chapter['titulo'] ?? null) ? trim($chapter['titulo']) : null,
+                'external_source' => 'catharsis',
+                'external_url' => $this->baseUrl . '/manga/' . $workId . '/chapter/' . $number,
+            ];
+        }
+        $chapters = array_values($chapters);
+        usort($chapters, static fn(array $first, array $second) => $first['chapter_number'] <=> $second['chapter_number']);
+        return $chapters;
     }
 
     /**

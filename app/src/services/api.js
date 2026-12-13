@@ -89,6 +89,10 @@ export const authService = {
 }
 
 export const manhwaService = {
+  async getCatharsisChapters(id) {
+    const response = await api.get(`/catharsis/works/${id}/chapters`)
+    return unwrap(response).chapters
+  },
   async previewNewcatharsis(slug) {
     return unwrap(await api.get('/manhwa/preview-newcatharsis', { params: { slug } }))
   },

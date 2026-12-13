@@ -1,14 +1,12 @@
 import { useState, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Search as SearchIcon, ChevronDown, Filter, Grid, Link2, Sparkles } from 'lucide-react'
+import { Search as SearchIcon, Filter, Grid, Sparkles } from 'lucide-react'
 import { Button } from '../components/ui/Button'
-import { Input } from '../components/ui/Input'
 import { SearchBar } from '../components/search/SearchBar'
-import { NewcatharsisAdd } from '../components/search/NewcatharsisAdd'
+import { WorkLinkAdd } from '../components/search/WorkLinkAdd'
 import { SearchFilters } from '../components/search/SearchFilters'
 import { SearchResults, SearchPageHeader } from '../components/search/SearchResults'
-import { lectorMangasService, libraryService, manhwaService, zonaTmoService } from '../services/api'
+import { lectorMangasService, manhwaService, zonaTmoService } from '../services/api'
 import { SearchResultsSkeleton } from '../components/ui/Skeleton'
 import { cn } from '../utils/helpers'
 
@@ -22,7 +20,6 @@ const searchSources = [
 const isUrl = (value) => /^https?:\/\//i.test(value.trim())
 
 export function Search() {
-  const navigate = useNavigate()
   const [results, setResults] = useState([])
   const [loading, setLoading] = useState(false)
   const [hasSearched, setHasSearched] = useState(false)
@@ -36,12 +33,10 @@ export function Search() {
   const [showFilters, setShowFilters] = useState(false)
   const [layout, setLayout] = useState('grid')
   const [page, setPage] = useState(1)
-  const [hasMore, setHasMore] = useState(true)
+  const [hasMore, setHasMore] = useState(false)
   const [isLoadingMore, setIsLoadingMore] = useState(false)
   const [notice, setNotice] = useState('')
   const [source, setSource] = useState('anilist')
-  const [importing, setImporting] = useState(false)
-  const [importError, setImportError] = useState('')
   const request = useRef(0)
   const appliedFilters = useRef(filters)
 
@@ -57,6 +52,7 @@ export function Search() {
       setResults([])
       setQuery('')
       setHasSearched(false)
+      setHasMore(false)
       setLoading(false)
       setIsLoadingMore(false)
       return
@@ -109,24 +105,6 @@ export function Search() {
         setLoading(false)
         setIsLoadingMore(false)
       }
-    }
-  }
-
-  const importZonaTmoLink = async (event) => {
-    event.preventDefault()
-    const fields = new FormData(event.currentTarget)
-    setImporting(true)
-    setImportError('')
-    try {
-      const entry = await libraryService.addToLibrary({
-        zonatmo_path: fields.get('url'),
-        title: fields.get('title'),
-      })
-      navigate(`/manhwa/${entry.manhwa_id}`)
-    } catch (error) {
-      setImportError(error.response?.data?.message || 'No se pudo guardar la obra.')
-    } finally {
-      setImporting(false)
     }
   }
 
@@ -215,42 +193,7 @@ export function Search() {
         />}
       </motion.div>
 
-      {source === 'newcatharsis' && <NewcatharsisAdd />}
-
-      {source === 'zonatmo' && (
-        <details className="card group mb-5">
-          <summary className="flex cursor-pointer list-none items-center gap-3 rounded-2xl px-4 py-3.5 text-sm font-semibold text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#54805C] dark:text-gray-100 sm:px-5 [&::-webkit-details-marker]:hidden">
-            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#E7EFE4] text-[#416B49] dark:bg-[#294831] dark:text-[#D8ECD8]">
-              <Link2 aria-hidden="true" className="size-4" />
-            </span>
-            <span className="flex-1">Guardar desde un enlace de ZonaTMO</span>
-            <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-gray-500 transition-transform group-open:rotate-180 dark:text-gray-400" />
-          </summary>
-          <form onSubmit={importZonaTmoLink} className="space-y-4 border-t border-gray-100 p-4 dark:border-gray-700 sm:p-5">
-            <div className="grid gap-4 md:grid-cols-[3fr_2fr]">
-              <Input
-                id="zonatmo-import-url"
-                label="Enlace a la ficha"
-                type="url"
-                name="url"
-                placeholder="https://zonatmo.org/library/…"
-                autoComplete="off"
-                required
-              />
-              <Input
-                id="zonatmo-import-title"
-                label="Título"
-                name="title"
-                maxLength={255}
-                placeholder="Nombre de la obra"
-                hint="Puedes dejarlo vacío si ZonaTMO carga la ficha."
-              />
-            </div>
-            {importError && <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-800 dark:bg-red-950/40 dark:text-red-200">{importError}</p>}
-            <Button type="submit" isLoading={importing} className="w-full sm:w-auto">Añadir a mi biblioteca</Button>
-          </form>
-        </details>
-      )}
+      {source !== 'anilist' && <WorkLinkAdd key={source} source={source} />}
 
       {source === 'anilist' && <SearchFilters
         filters={filters}
@@ -288,7 +231,7 @@ export function Search() {
             hasSearched={hasSearched && (!notice || results.length > 0)}
             query={source === 'lector-mangas' && isUrl(query) ? 'el enlace' : (query || 'los filtros seleccionados')}
             onLoadMore={handleLoadMore}
-            hasMore={hasMore}
+            hasMore={hasSearched && hasMore && results.length > 0}
             isLoadingMore={isLoadingMore}
             layout={layout}
           />
